@@ -366,7 +366,7 @@ private val DEFAULT_STATE = SettingsState(
         isDynamicColorsSupported = true,
         isDynamicColorsEnabled = false,
     ),
-    isSubmitCrashLogsEnabled = true,
+    isSubmitCrashLogsEnabled = false,
     isUnlockWithBiometricsEnabled = true,
     showSyncWithBitwarden = true,
     showDefaultSaveOptionRow = true,

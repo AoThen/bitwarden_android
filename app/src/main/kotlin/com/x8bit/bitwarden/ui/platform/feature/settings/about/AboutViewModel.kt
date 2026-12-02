@@ -62,7 +62,7 @@ class AboutViewModel @Inject constructor(
             deviceData = buildInfoManager.deviceData.asText(),
             ciData = buildInfoManager.ciBuildInfo?.let { "\n$it" }.orEmpty().asText(),
             isSubmitCrashLogsEnabled = logsManager.isEnabled,
-            shouldShowCrashLogsButton = !buildInfoManager.isFdroid,
+            shouldShowCrashLogsButton = false,
             isFlightRecorderEnabled = settingsRepository
                 .flightRecorderData
                 .hasActiveFlightRecorderData,

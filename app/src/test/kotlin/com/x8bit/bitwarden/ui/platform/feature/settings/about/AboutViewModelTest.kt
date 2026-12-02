@@ -256,7 +256,7 @@ private val DEFAULT_ABOUT_STATE: AboutState = AboutState(
     ciData = "<ci_info>".asText(),
     copyrightInfo = "© Bitwarden Inc. 2015-${Year.now(FIXED_CLOCK).value}".asText(),
     isSubmitCrashLogsEnabled = false,
-    shouldShowCrashLogsButton = true,
+    shouldShowCrashLogsButton = false,
     isFlightRecorderEnabled = false,
     flightRecorderSubtext = null,
 )

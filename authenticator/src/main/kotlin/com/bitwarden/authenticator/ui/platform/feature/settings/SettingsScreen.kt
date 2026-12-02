@@ -243,9 +243,6 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(16.dp))
             AboutSettings(
                 state = state,
-                onSubmitCrashLogsCheckedChange = {
-                    viewModel.trySendAction(SettingsAction.AboutClick.SubmitCrashLogsClick(it))
-                },
                 onPrivacyPolicyClick = {
                     viewModel.trySendAction(SettingsAction.AboutClick.PrivacyPolicyClick)
                 },
@@ -645,7 +642,6 @@ private fun ColumnScope.HelpSettings(
 @Composable
 private fun ColumnScope.AboutSettings(
     state: SettingsState,
-    onSubmitCrashLogsCheckedChange: (Boolean) -> Unit,
     onPrivacyPolicyClick: () -> Unit,
     onVersionClick: () -> Unit,
 ) {
@@ -656,15 +652,6 @@ private fun ColumnScope.AboutSettings(
         label = stringResource(id = BitwardenString.about),
     )
     Spacer(modifier = Modifier.height(height = 8.dp))
-    BitwardenSwitch(
-        modifier = Modifier
-            .standardHorizontalMargin()
-            .testTag("SubmitCrashLogs"),
-        label = stringResource(id = BitwardenString.submit_crash_logs),
-        isChecked = state.isSubmitCrashLogsEnabled,
-        onCheckedChange = onSubmitCrashLogsCheckedChange,
-        cardStyle = CardStyle.Top(),
-    )
     BitwardenExternalLinkRow(
         text = stringResource(id = BitwardenString.privacy_policy),
         modifier = Modifier
@@ -676,7 +663,7 @@ private fun ColumnScope.AboutSettings(
         dialogMessage = stringResource(
             id = BitwardenString.privacy_policy_description_long,
         ),
-        cardStyle = CardStyle.Middle(),
+        cardStyle = CardStyle.Top(),
     )
     CopyRow(
         text = state.version,

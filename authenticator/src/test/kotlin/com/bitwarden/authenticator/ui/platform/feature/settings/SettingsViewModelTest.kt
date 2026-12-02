@@ -68,7 +68,6 @@ class SettingsViewModelTest : BaseViewModelTest() {
         every { appTheme } returns APP_THEME
         every { defaultSaveOption } returns DEFAULT_SAVE_OPTION
         every { defaultSaveOptionFlow } returns mutableDefaultSaveOptionFlow
-        every { isCrashLoggingEnabled } returns true
         every { isScreenCaptureAllowedStateFlow } returns mutableScreenCaptureAllowedStateFlow
         every { isScreenCaptureAllowed } answers { mutableScreenCaptureAllowedStateFlow.value }
         every { isScreenCaptureAllowed = any() } just runs
@@ -501,7 +500,7 @@ private val DEFAULT_APPEARANCE_STATE = SettingsState.Appearance(
 )
 private val DEFAULT_STATE = SettingsState(
     appearance = DEFAULT_APPEARANCE_STATE,
-    isSubmitCrashLogsEnabled = true,
+    isSubmitCrashLogsEnabled = false,
     isUnlockWithBiometricsEnabled = true,
     showSyncWithBitwarden = true,
     showDefaultSaveOptionRow = false,

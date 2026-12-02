@@ -65,7 +65,7 @@ class SettingsViewModel @Inject constructor(
             appLanguage = settingsRepository.appLanguage,
             appTheme = settingsRepository.appTheme,
             unlockWithBiometricsEnabled = authRepository.isUnlockWithBiometricsEnabled,
-            isSubmitCrashLogsEnabled = settingsRepository.isCrashLoggingEnabled,
+            isSubmitCrashLogsEnabled = false,
             accountSyncState = authenticatorBridgeManager.accountSyncStateFlow.value,
             defaultSaveOption = settingsRepository.defaultSaveOption,
             sharedAccountsState = authenticatorRepository.sharedCodesStateFlow.value,
