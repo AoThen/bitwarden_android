@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -61,10 +60,8 @@ import com.bitwarden.ui.platform.resource.BitwardenPlurals
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.ui.platform.components.dialog.BitwardenMasterPasswordDialog
-import com.x8bit.bitwarden.ui.platform.composition.LocalAppReviewManager
 import com.x8bit.bitwarden.ui.platform.feature.search.model.SearchType
 import com.x8bit.bitwarden.ui.platform.feature.vaultunlocked.VaultUnlockedGraph
-import com.x8bit.bitwarden.ui.platform.manager.review.AppReviewManager
 import com.x8bit.bitwarden.ui.platform.util.ScreenTags
 import com.x8bit.bitwarden.ui.vault.components.VaultItemSelectionDialog
 import com.x8bit.bitwarden.ui.vault.components.model.CreateVaultItemType
@@ -73,15 +70,10 @@ import com.x8bit.bitwarden.ui.vault.model.VaultAddEditType
 import com.x8bit.bitwarden.ui.vault.model.VaultItemListingType
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
-
-private const val APP_REVIEW_DELAY = 3000L
-
-/**
- * The vault screen for the application.
- */
+ 
+ /**
+  * The vault screen for the application.
+  */
 @Suppress("LongMethod", "CyclomaticComplexMethod")
 @Composable
 fun VaultScreen(
@@ -101,7 +93,6 @@ fun VaultScreen(
     onNavigateToAutofillScreen: () -> Unit,
     onNavigateToPlan: () -> Unit,
     intentManager: IntentManager = LocalIntentManager.current,
-    appReviewManager: AppReviewManager = LocalAppReviewManager.current,
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
     val pullToRefreshState = rememberBitwardenPullToRefreshState(
@@ -117,15 +108,6 @@ fun VaultScreen(
             }
 
             else -> Unit
-        }
-    }
-    val scope = rememberCoroutineScope()
-    val launchPrompt = remember {
-        {
-            scope.launch {
-                delay(APP_REVIEW_DELAY.milliseconds)
-                appReviewManager.promptForReview()
-            }
         }
     }
     EventsEffect(viewModel = viewModel) { event ->
@@ -172,9 +154,6 @@ fun VaultScreen(
             VaultEvent.NavigateToSetupAutofill -> onNavigateToSetupAutofill()
             VaultEvent.NavigateToSetupBrowserAutofill -> onNavigateToSetupBrowserAutofill()
             is VaultEvent.ShowSnackbar -> snackbarHostState.showSnackbar(event.data)
-            VaultEvent.PromptForAppReview -> {
-                launchPrompt.invoke()
-            }
 
             VaultEvent.NavigateToAddFolder -> {
                 onNavigateToAddFolderScreen(null)

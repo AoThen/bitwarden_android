@@ -18,7 +18,6 @@ import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
 import com.x8bit.bitwarden.data.platform.datasource.disk.SettingsDiskSource
 import com.x8bit.bitwarden.data.platform.error.NoActiveUserException
 import com.x8bit.bitwarden.data.platform.manager.PushManager
-import com.x8bit.bitwarden.data.platform.manager.ReviewPromptManager
 import com.x8bit.bitwarden.data.platform.manager.model.SyncSendDeleteData
 import com.x8bit.bitwarden.data.platform.manager.model.SyncSendUpsertData
 import com.x8bit.bitwarden.data.vault.datasource.disk.VaultDiskSource
@@ -45,7 +44,6 @@ class SendManagerImpl(
     private val vaultSdkSource: VaultSdkSource,
     private val sendsService: SendsService,
     private val fileManager: FileManager,
-    private val reviewPromptManager: ReviewPromptManager,
     pushManager: PushManager,
     dispatcherManager: DispatcherManager,
 ) : SendManager {
@@ -107,7 +105,6 @@ class SendManagerImpl(
             .fold(
                 onFailure = { CreateSendResult.Error(message = null, error = it) },
                 onSuccess = {
-                    reviewPromptManager.registerCreateSendAction()
                     CreateSendResult.Success(sendView = it)
                 },
             )

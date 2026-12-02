@@ -39,7 +39,6 @@ import com.x8bit.bitwarden.data.platform.manager.CredentialExchangeRegistryManag
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
-import com.x8bit.bitwarden.data.platform.manager.ReviewPromptManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManager
 import com.x8bit.bitwarden.data.platform.manager.clipboard.BitwardenClipboardManager
 import com.x8bit.bitwarden.data.platform.manager.event.OrganizationEventManager
@@ -221,8 +220,6 @@ class VaultViewModelTest : BaseViewModelTest() {
     private val organizationEventManager = mockk<OrganizationEventManager> {
         every { trackEvent(event = any()) } just runs
     }
-
-    private val reviewPromptManager: ReviewPromptManager = mockk()
 
     private val specialCircumstanceManager: SpecialCircumstanceManager = mockk {
         every { specialCircumstance } returns null
@@ -4627,30 +4624,6 @@ class VaultViewModelTest : BaseViewModelTest() {
             )
         }
 
-    @Suppress("MaxLineLength")
-    @Test
-    fun `when LifecycleResumed action is handled, PromptForAppReview is sent if criteria is met`() =
-        runTest {
-            every { reviewPromptManager.shouldPromptForAppReview() } returns true
-            val viewModel = createViewModel()
-            viewModel.eventFlow.test {
-                viewModel.trySendAction(VaultAction.LifecycleResumed)
-                assertEquals(VaultEvent.PromptForAppReview, awaitItem())
-            }
-        }
-
-    @Suppress("MaxLineLength")
-    @Test
-    fun `when LifecycleResumed action is handled, PromptForAppReview is not sent if criteria is not met`() =
-        runTest {
-            every { reviewPromptManager.shouldPromptForAppReview() } returns false
-            val viewModel = createViewModel()
-            viewModel.eventFlow.test {
-                viewModel.trySendAction(VaultAction.LifecycleResumed)
-                expectNoEvents()
-            }
-        }
-
     @Test
     @Suppress("MaxLineLength")
     fun `init should send NavigateToVerificationCodeScreen when special circumstance is VerificationCodeShortcut`() =
@@ -5185,7 +5158,6 @@ class VaultViewModelTest : BaseViewModelTest() {
             organizationEventManager = organizationEventManager,
             firstTimeActionManager = firstTimeActionManager,
             snackbarRelayManager = snackbarRelayManager,
-            reviewPromptManager = reviewPromptManager,
             specialCircumstanceManager = specialCircumstanceManager,
             networkConnectionManager = networkConnectionManager,
             browserAutofillDialogManager = browserAutofillDialogManager,

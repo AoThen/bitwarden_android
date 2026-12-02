@@ -39,7 +39,6 @@ import com.x8bit.bitwarden.data.auth.datasource.disk.util.FakeAuthDiskSource
 import com.x8bit.bitwarden.data.platform.datasource.disk.util.FakeSettingsDiskSource
 import com.x8bit.bitwarden.data.platform.error.NoActiveUserException
 import com.x8bit.bitwarden.data.platform.manager.PushManager
-import com.x8bit.bitwarden.data.platform.manager.ReviewPromptManager
 import com.x8bit.bitwarden.data.platform.manager.model.SyncCipherDeleteData
 import com.x8bit.bitwarden.data.platform.manager.model.SyncCipherUpsertData
 import com.x8bit.bitwarden.data.vault.datasource.disk.VaultDiskSource
@@ -105,9 +104,6 @@ class CipherManagerTest {
     private val ciphersService: CiphersService = mockk()
     private val vaultDiskSource: VaultDiskSource = mockk()
     private val vaultSdkSource: VaultSdkSource = mockk()
-    private val reviewPromptManager: ReviewPromptManager = mockk {
-        every { registerAddCipherAction() } just runs
-    }
     private val mutableSyncCipherDeleteFlow = bufferedMutableSharedFlow<SyncCipherDeleteData>()
     private val mutableSyncCipherUpsertFlow = bufferedMutableSharedFlow<SyncCipherUpsertData>()
     private val pushManager: PushManager = mockk {
@@ -125,7 +121,6 @@ class CipherManagerTest {
         authDiskSource = fakeAuthDiskSource,
         fileManager = fileManager,
         clock = clock,
-        reviewPromptManager = reviewPromptManager,
         pushManager = pushManager,
         dispatcherManager = FakeDispatcherManager(),
     )
@@ -293,7 +288,6 @@ class CipherManagerTest {
             )
             coVerify(ordering = Ordering.ORDERED) {
                 vaultDiskSource.saveCipher(userId, mockCipher)
-                reviewPromptManager.registerAddCipherAction()
             }
         }
 
@@ -470,7 +464,6 @@ class CipherManagerTest {
                     userId,
                     mockCipher.copy(collectionIds = listOf("mockId-1")),
                 )
-                reviewPromptManager.registerAddCipherAction()
             }
         }
 

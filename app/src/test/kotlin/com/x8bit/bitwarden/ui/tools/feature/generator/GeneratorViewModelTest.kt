@@ -18,7 +18,6 @@ import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
-import com.x8bit.bitwarden.data.platform.manager.ReviewPromptManager
 import com.x8bit.bitwarden.data.platform.manager.clipboard.BitwardenClipboardManager
 import com.x8bit.bitwarden.data.platform.manager.model.CoachMarkTourType
 import com.x8bit.bitwarden.data.platform.manager.model.FirstTimeState
@@ -110,9 +109,6 @@ class GeneratorViewModelTest : BaseViewModelTest() {
         every { getActivePoliciesFlow(PolicyType.PASSWORD_GENERATOR) } returns mutablePolicyFlow
     }
 
-    private val reviewPromptManager: ReviewPromptManager = mockk {
-        every { registerGeneratedResultAction() } just runs
-    }
 
     private val mutableShouldShowGeneratorCoachMarkFlow = MutableStateFlow(true)
     private val firstTimeActionManager: FirstTimeActionManager = mockk {
@@ -568,7 +564,6 @@ class GeneratorViewModelTest : BaseViewModelTest() {
 
         verify(exactly = 1) {
             clipboardManager.setText(text = viewModel.stateFlow.value.generatedText)
-            reviewPromptManager.registerGeneratedResultAction()
         }
     }
 
@@ -2709,7 +2704,6 @@ class GeneratorViewModelTest : BaseViewModelTest() {
         generatorRepository = fakeGeneratorRepository,
         authRepository = authRepository,
         policyManager = policyManager,
-        reviewPromptManager = reviewPromptManager,
         firstTimeActionManager = firstTimeActionManager,
         premiumStateManager = premiumStateManager,
     )

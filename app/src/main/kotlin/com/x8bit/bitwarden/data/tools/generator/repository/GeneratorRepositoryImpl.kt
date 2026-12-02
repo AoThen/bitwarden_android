@@ -8,7 +8,6 @@ import com.bitwarden.generators.PasswordGeneratorRequest
 import com.bitwarden.generators.UsernameGeneratorRequest
 import com.bitwarden.vault.PasswordHistoryView
 import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
-import com.x8bit.bitwarden.data.platform.manager.ReviewPromptManager
 import com.x8bit.bitwarden.data.platform.repository.model.LocalDataState
 import com.x8bit.bitwarden.data.platform.repository.util.observeWhenSubscribedAndLoggedIn
 import com.x8bit.bitwarden.data.tools.generator.datasource.disk.GeneratorDiskSource
@@ -53,7 +52,6 @@ class GeneratorRepositoryImpl(
     private val authDiskSource: AuthDiskSource,
     private val vaultSdkSource: VaultSdkSource,
     private val passwordHistoryDiskSource: PasswordHistoryDiskSource,
-    private val reviewPromptManager: ReviewPromptManager,
     dispatcherManager: DispatcherManager,
 ) : GeneratorRepository {
 
@@ -68,9 +66,7 @@ class GeneratorRepositoryImpl(
         get() = mutablePasswordHistoryStateFlow.asStateFlow()
 
     override val generatorResultFlow: Flow<GeneratorResult>
-        get() = generatorResultChannel
-            .receiveAsFlow()
-            .onEach { reviewPromptManager.registerGeneratedResultAction() }
+        get() = generatorResultChannel.receiveAsFlow()
 
     init {
         mutablePasswordHistoryStateFlow

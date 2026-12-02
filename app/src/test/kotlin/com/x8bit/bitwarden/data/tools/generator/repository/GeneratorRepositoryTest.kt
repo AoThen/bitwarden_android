@@ -21,7 +21,6 @@ import com.x8bit.bitwarden.data.auth.datasource.disk.model.AccountJson
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.AccountTokensJson
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.ForcePasswordResetReason
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.UserStateJson
-import com.x8bit.bitwarden.data.platform.manager.ReviewPromptManager
 import com.x8bit.bitwarden.data.platform.repository.model.LocalDataState
 import com.x8bit.bitwarden.data.tools.generator.datasource.disk.GeneratorDiskSource
 import com.x8bit.bitwarden.data.tools.generator.datasource.disk.PasswordHistoryDiskSource
@@ -44,7 +43,6 @@ import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
-import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -72,9 +70,6 @@ class GeneratorRepositoryTest {
     private val passwordHistoryDiskSource: PasswordHistoryDiskSource = mockk()
     private val vaultSdkSource: VaultSdkSource = mockk()
     private val dispatcherManager = FakeDispatcherManager()
-    private val reviewPromptManager: ReviewPromptManager = mockk {
-        every { registerGeneratedResultAction() } just runs
-    }
 
     private val repository = GeneratorRepositoryImpl(
         clock = fixedClock,
@@ -84,7 +79,6 @@ class GeneratorRepositoryTest {
         passwordHistoryDiskSource = passwordHistoryDiskSource,
         vaultSdkSource = vaultSdkSource,
         dispatcherManager = dispatcherManager,
-        reviewPromptManager = reviewPromptManager,
     )
 
     @Suppress("MaxLineLength")
@@ -769,7 +763,6 @@ class GeneratorRepositoryTest {
                 repository.emitGeneratorResult(GeneratorResult.Password("foo"))
                 assertEquals(GeneratorResult.Password("foo"), awaitItem())
             }
-            verify(exactly = 1) { reviewPromptManager.registerGeneratedResultAction() }
         }
 }
 

@@ -24,7 +24,6 @@ import com.x8bit.bitwarden.data.platform.datasource.disk.SettingsDiskSource
 import com.x8bit.bitwarden.data.platform.manager.DatabaseSchemeManager
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
 import com.x8bit.bitwarden.data.platform.manager.PushManager
-import com.x8bit.bitwarden.data.platform.manager.ReviewPromptManager
 import com.x8bit.bitwarden.data.platform.manager.keyrotation.KeyRotationManager
 import com.x8bit.bitwarden.data.platform.manager.network.NetworkConnectionManager
 import com.x8bit.bitwarden.data.platform.manager.policy.PasswordPolicyManager
@@ -106,7 +105,6 @@ object VaultManagerModule {
         authDiskSource: AuthDiskSource,
         fileManager: FileManager,
         clock: Clock,
-        reviewPromptManager: ReviewPromptManager,
         dispatcherManager: DispatcherManager,
         pushManager: PushManager,
     ): CipherManager = CipherManagerImpl(
@@ -118,7 +116,6 @@ object VaultManagerModule {
         vaultDiskSource = vaultDiskSource,
         vaultSdkSource = vaultSdkSource,
         clock = clock,
-        reviewPromptManager = reviewPromptManager,
         dispatcherManager = dispatcherManager,
         pushManager = pushManager,
     )
@@ -152,7 +149,6 @@ object VaultManagerModule {
         authDiskSource: AuthDiskSource,
         settingsDiskSource: SettingsDiskSource,
         fileManager: FileManager,
-        reviewPromptManager: ReviewPromptManager,
         pushManager: PushManager,
         dispatcherManager: DispatcherManager,
     ): SendManager = SendManagerImpl(
@@ -162,7 +158,6 @@ object VaultManagerModule {
         sendsService = sendsService,
         vaultDiskSource = vaultDiskSource,
         vaultSdkSource = vaultSdkSource,
-        reviewPromptManager = reviewPromptManager,
         pushManager = pushManager,
         dispatcherManager = dispatcherManager,
     )

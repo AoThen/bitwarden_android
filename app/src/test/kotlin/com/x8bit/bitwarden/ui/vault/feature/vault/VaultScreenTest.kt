@@ -54,7 +54,6 @@ import com.x8bit.bitwarden.data.billing.model.PremiumCard
 import com.x8bit.bitwarden.data.platform.repository.model.VaultSection
 import com.x8bit.bitwarden.ui.platform.base.BitwardenComposeTest
 import com.x8bit.bitwarden.ui.platform.feature.vaultunlocked.VaultUnlockedGraph
-import com.x8bit.bitwarden.ui.platform.manager.review.AppReviewManager
 import com.x8bit.bitwarden.ui.platform.model.FeatureFlagsState
 import com.x8bit.bitwarden.ui.vault.components.model.CreateVaultItemType
 import com.x8bit.bitwarden.ui.vault.feature.itemlisting.model.ListingItemOverflowAction
@@ -64,9 +63,7 @@ import com.x8bit.bitwarden.ui.vault.model.VaultAddEditType
 import com.x8bit.bitwarden.ui.vault.model.VaultItemCipherType
 import com.x8bit.bitwarden.ui.vault.model.VaultItemListingType
 import io.mockk.every
-import io.mockk.just
 import io.mockk.mockk
-import io.mockk.runs
 import io.mockk.verify
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
@@ -99,9 +96,6 @@ class VaultScreenTest : BitwardenComposeTest() {
     private var onNavigateToAddFolderCalled = false
     private var onNavigateToAddFolderParentFolderName: String? = null
     private val intentManager = mockk<IntentManager>(relaxed = true)
-    private val appReviewManager: AppReviewManager = mockk {
-        every { promptForReview() } just runs
-    }
     private val mutableEventFlow = bufferedMutableSharedFlow<VaultEvent>()
     private val mutableStateFlow = MutableStateFlow(DEFAULT_STATE)
     private val viewModel = mockk<VaultViewModel>(relaxed = true) {
@@ -113,7 +107,6 @@ class VaultScreenTest : BitwardenComposeTest() {
     fun setUp() {
         setContent(
             intentManager = intentManager,
-            appReviewManager = appReviewManager,
             featureFlagsState = FeatureFlagsState(isVfo1FoundationEnabled = true),
         ) {
             VaultScreen(
@@ -3033,13 +3026,6 @@ class VaultScreenTest : BitwardenComposeTest() {
     @Test
     fun `LifecycleResumed action is sent when the screen is resumed`() {
         verify { viewModel.trySendAction(VaultAction.LifecycleResumed) }
-    }
-
-    @Test
-    fun `PromptForAppReview triggers app review manager`() {
-        mutableEventFlow.tryEmit(VaultEvent.PromptForAppReview)
-        dispatcher.advanceTimeByAndRunCurrent(4000L)
-        verify(exactly = 1) { appReviewManager.promptForReview() }
     }
 
     @Suppress("MaxLineLength")

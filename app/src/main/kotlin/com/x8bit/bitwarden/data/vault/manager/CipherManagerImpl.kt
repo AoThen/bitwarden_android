@@ -25,7 +25,6 @@ import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
 import com.x8bit.bitwarden.data.platform.datasource.disk.SettingsDiskSource
 import com.x8bit.bitwarden.data.platform.error.NoActiveUserException
 import com.x8bit.bitwarden.data.platform.manager.PushManager
-import com.x8bit.bitwarden.data.platform.manager.ReviewPromptManager
 import com.x8bit.bitwarden.data.platform.manager.model.SyncCipherDeleteData
 import com.x8bit.bitwarden.data.platform.manager.model.SyncCipherUpsertData
 import com.x8bit.bitwarden.data.vault.datasource.disk.VaultDiskSource
@@ -65,7 +64,6 @@ class CipherManagerImpl(
     private val vaultDiskSource: VaultDiskSource,
     private val vaultSdkSource: VaultSdkSource,
     private val clock: Clock,
-    private val reviewPromptManager: ReviewPromptManager,
     dispatcherManager: DispatcherManager,
     pushManager: PushManager,
 ) : CipherManager {
@@ -111,7 +109,6 @@ class CipherManagerImpl(
             .fold(
                 onFailure = { CreateCipherResult.Error(error = it) },
                 onSuccess = {
-                    reviewPromptManager.registerAddCipherAction()
                     it
                 },
             )
@@ -157,7 +154,6 @@ class CipherManagerImpl(
             .fold(
                 onFailure = { CreateCipherResult.Error(error = it) },
                 onSuccess = {
-                    reviewPromptManager.registerAddCipherAction()
                     it
                 },
             )

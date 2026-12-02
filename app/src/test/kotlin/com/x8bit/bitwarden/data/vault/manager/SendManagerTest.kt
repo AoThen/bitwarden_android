@@ -26,7 +26,6 @@ import com.x8bit.bitwarden.data.auth.datasource.disk.util.FakeAuthDiskSource
 import com.x8bit.bitwarden.data.platform.datasource.disk.util.FakeSettingsDiskSource
 import com.x8bit.bitwarden.data.platform.error.NoActiveUserException
 import com.x8bit.bitwarden.data.platform.manager.PushManager
-import com.x8bit.bitwarden.data.platform.manager.ReviewPromptManager
 import com.x8bit.bitwarden.data.platform.manager.model.SyncSendDeleteData
 import com.x8bit.bitwarden.data.platform.manager.model.SyncSendUpsertData
 import com.x8bit.bitwarden.data.vault.datasource.disk.VaultDiskSource
@@ -47,7 +46,6 @@ import io.mockk.mockkStatic
 import io.mockk.runs
 import io.mockk.unmockkConstructor
 import io.mockk.unmockkStatic
-import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
@@ -70,9 +68,6 @@ class SendManagerTest {
     private val sendsService = mockk<SendsService>()
     private val vaultDiskSource = mockk<VaultDiskSource>()
     private val vaultSdkSource = mockk<VaultSdkSource>()
-    private val reviewPromptManager = mockk<ReviewPromptManager> {
-        every { registerCreateSendAction() } just runs
-    }
     private val mutableSyncSendDeleteFlow = bufferedMutableSharedFlow<SyncSendDeleteData>()
     private val mutableSyncSendUpsertFlow = bufferedMutableSharedFlow<SyncSendUpsertData>()
     private val pushManager: PushManager = mockk {
@@ -87,7 +82,6 @@ class SendManagerTest {
         authDiskSource = fakeAuthDiskSource,
         settingsDiskSource = fakeSettingsDiskSource,
         fileManager = fileManager,
-        reviewPromptManager = reviewPromptManager,
         pushManager = pushManager,
         dispatcherManager = FakeDispatcherManager(),
     )
@@ -469,8 +463,6 @@ class SendManagerTest {
             val result = sendManager.createSend(sendView = mockSendView, fileUri = null)
 
             assertEquals(CreateSendResult.Success(mockSendViewResult), result)
-
-            verify(exactly = 1) { reviewPromptManager.registerCreateSendAction() }
         }
 
     @Test

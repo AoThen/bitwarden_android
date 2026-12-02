@@ -53,8 +53,6 @@ import com.x8bit.bitwarden.ui.platform.manager.nfc.NfcManager
 import com.x8bit.bitwarden.ui.platform.manager.nfc.NfcManagerImpl
 import com.x8bit.bitwarden.ui.platform.manager.permissions.PermissionsManager
 import com.x8bit.bitwarden.ui.platform.manager.permissions.PermissionsManagerImpl
-import com.x8bit.bitwarden.ui.platform.manager.review.AppReviewManager
-import com.x8bit.bitwarden.ui.platform.manager.review.AppReviewManagerImpl
 import com.x8bit.bitwarden.ui.platform.model.AuthTabLaunchers
 import com.x8bit.bitwarden.ui.platform.model.FeatureFlagsState
 import java.time.Clock
@@ -67,7 +65,6 @@ fun LocalManagerProvider(
     featureFlagsState: FeatureFlagsState,
     activity: Activity = requireNotNull(LocalActivity.current),
     appResumeStateManager: AppResumeStateManager = AppResumeStateManagerImpl(),
-    appReviewManager: AppReviewManager = AppReviewManagerImpl(activity = activity),
     biometricsManager: BiometricsManager = BiometricsManager.create(
         activity = activity,
         config = BiometricsConfig(
@@ -109,7 +106,6 @@ fun LocalManagerProvider(
     CompositionLocalProvider(
         LocalFeatureFlagsState provides featureFlagsState,
         LocalAppResumeStateManager provides appResumeStateManager,
-        LocalAppReviewManager provides appReviewManager,
         LocalBiometricsManager provides biometricsManager,
         LocalClock provides clock,
         LocalExitManager provides exitManager,
@@ -173,13 +169,6 @@ val LocalCredentialProviderCompletionManager: ProvidableCompositionLocal<Credent
     compositionLocalOf {
         error("CompositionLocal Fido2CompletionManager not present")
     }
-
-/**
- * Provides access to the app review manager throughout the app.
- */
-val LocalAppReviewManager: ProvidableCompositionLocal<AppReviewManager> = compositionLocalOf {
-    error("CompositionLocal AppReviewManager not present")
-}
 
 val LocalAppResumeStateManager = compositionLocalOf<AppResumeStateManager> {
     error("CompositionLocal AppResumeStateManager not present")

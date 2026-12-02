@@ -43,7 +43,6 @@ import com.x8bit.bitwarden.data.platform.manager.CredentialExchangeRegistryManag
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
-import com.x8bit.bitwarden.data.platform.manager.ReviewPromptManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManager
 import com.x8bit.bitwarden.data.platform.manager.clipboard.BitwardenClipboardManager
 import com.x8bit.bitwarden.data.platform.manager.event.OrganizationEventManager
@@ -122,7 +121,6 @@ class VaultViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val vaultRepository: VaultRepository,
     private val firstTimeActionManager: FirstTimeActionManager,
-    private val reviewPromptManager: ReviewPromptManager,
     private val specialCircumstanceManager: SpecialCircumstanceManager,
     private val networkConnectionManager: NetworkConnectionManager,
     private val browserAutofillDialogManager: BrowserAutofillDialogManager,
@@ -608,10 +606,6 @@ class VaultViewModel @Inject constructor(
             }
 
             else -> Unit
-        }
-
-        if (reviewPromptManager.shouldPromptForAppReview()) {
-            sendEvent(VaultEvent.PromptForAppReview)
         }
     }
 
@@ -2672,11 +2666,6 @@ sealed class VaultEvent {
      * Navigate to the setup browser autofill screen.
      */
     data object NavigateToSetupBrowserAutofill : VaultEvent()
-
-    /**
-     * Indicates that we should prompt the user for app review.
-     */
-    data object PromptForAppReview : VaultEvent()
 
     /**
      * Show a snackbar with the given [data].

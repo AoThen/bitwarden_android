@@ -20,7 +20,6 @@ import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
 import com.x8bit.bitwarden.data.billing.manager.UPGRADED_TO_PREMIUM_LEARN_MORE_URL
 import com.x8bit.bitwarden.data.platform.manager.FirstTimeActionManager
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
-import com.x8bit.bitwarden.data.platform.manager.ReviewPromptManager
 import com.x8bit.bitwarden.data.platform.manager.clipboard.BitwardenClipboardManager
 import com.x8bit.bitwarden.data.platform.manager.model.CoachMarkTourType
 import com.x8bit.bitwarden.data.platform.manager.util.getActivePolicies
@@ -86,7 +85,6 @@ class GeneratorViewModel @AssistedInject constructor(
     private val generatorRepository: GeneratorRepository,
     private val authRepository: AuthRepository,
     private val policyManager: PolicyManager,
-    private val reviewPromptManager: ReviewPromptManager,
     private val firstTimeActionManager: FirstTimeActionManager,
     private val premiumStateManager: PremiumStateManager,
 ) : BaseViewModel<GeneratorState, GeneratorEvent, GeneratorAction>(
@@ -734,7 +732,6 @@ class GeneratorViewModel @AssistedInject constructor(
     }
 
     private fun handleCopyClick() {
-        reviewPromptManager.registerGeneratedResultAction()
         clipboardManager.setText(text = state.generatedText)
     }
 
