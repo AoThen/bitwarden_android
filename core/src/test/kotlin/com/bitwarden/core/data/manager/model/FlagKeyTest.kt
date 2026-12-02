@@ -13,14 +13,6 @@ class FlagKeyTest {
             "bitwarden-authentication-enabled",
         )
         assertEquals(
-            FlagKey.ForceUpdateKdfSettings.keyName,
-            "pm-18021-force-update-kdf-settings",
-        )
-        assertEquals(
-            FlagKey.MigrateMyVaultToMyItems.keyName,
-            "pm-20558-migrate-myvault-to-myitems",
-        )
-        assertEquals(
             FlagKey.AttachmentUpdates.keyName,
             "pm-34224-mobile-attachment-updates",
         )
@@ -80,6 +72,18 @@ class FlagKeyTest {
             FlagKey.SdkPreLogin.keyName,
             "pm-27060-password-prelogin-from-sdk",
         )
+        assertEquals(
+            FlagKey.SdkCipherOperations.keyName,
+            "pm-44389-mobile-sdk-cipher-operations",
+        )
+        assertEquals(
+            FlagKey.UpdatedOnboardingFlow.keyName,
+            "pm-44455-account-setup-onboarding-on-sign-in",
+        )
+        assertEquals(
+            FlagKey.AutofillOffBanner.keyName,
+            "pm-42672-autofill-off-banner",
+        )
     }
 
     @Test
@@ -87,8 +91,6 @@ class FlagKeyTest {
         assertTrue(
             listOf(
                 FlagKey.BitwardenAuthenticationEnabled,
-                FlagKey.ForceUpdateKdfSettings,
-                FlagKey.MigrateMyVaultToMyItems,
                 FlagKey.AttachmentUpdates,
                 FlagKey.V2EncryptionJitPassword,
                 FlagKey.V2EncryptionKeyConnector,
@@ -104,6 +106,9 @@ class FlagKeyTest {
                 FlagKey.IdentityAutofill,
                 FlagKey.SdkPinUnlock,
                 FlagKey.SdkPreLogin,
+                FlagKey.SdkCipherOperations,
+                FlagKey.UpdatedOnboardingFlow,
+                FlagKey.AutofillOffBanner,
             ).all {
                 !it.defaultValue
             },

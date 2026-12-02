@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.TopAppBarDefaults
@@ -32,10 +31,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bitwarden.ui.platform.base.util.EventsEffect
@@ -85,6 +82,7 @@ import com.x8bit.bitwarden.data.platform.manager.model.AppResumeScreenData
 import com.x8bit.bitwarden.data.platform.manager.util.AppResumeStateManager
 import com.x8bit.bitwarden.data.platform.manager.util.RegisterScreenDataOnLifecycleEffect
 import com.x8bit.bitwarden.ui.platform.composition.LocalAppResumeStateManager
+import com.x8bit.bitwarden.ui.platform.feature.vaultunlocked.VaultUnlockedGraph
 import com.x8bit.bitwarden.ui.tools.feature.generator.GeneratorState.MainType.Passphrase.Companion.PASSPHRASE_MAX_NUMBER_OF_WORDS
 import com.x8bit.bitwarden.ui.tools.feature.generator.GeneratorState.MainType.Passphrase.Companion.PASSPHRASE_MIN_NUMBER_OF_WORDS
 import com.x8bit.bitwarden.ui.tools.feature.generator.GeneratorState.MainType.Username.UsernameType.ForwardedEmailAlias.ServiceType
@@ -105,7 +103,6 @@ import com.x8bit.bitwarden.ui.tools.feature.generator.handlers.rememberRandomWor
 import com.x8bit.bitwarden.ui.tools.feature.generator.handlers.rememberUsernameTypeHandlers
 import com.x8bit.bitwarden.ui.tools.feature.generator.model.ExploreGeneratorCoachMark
 import com.x8bit.bitwarden.ui.tools.feature.generator.model.GeneratorMode
-import com.x8bit.bitwarden.ui.vault.feature.addedit.VaultAddEditArgs
 import com.x8bit.bitwarden.ui.vault.model.VaultAddEditType
 import com.x8bit.bitwarden.ui.vault.model.VaultItemCipherType
 import kotlinx.collections.immutable.ImmutableList
@@ -117,13 +114,12 @@ import kotlin.math.max
 /**
  * Top level composable for the generator screen.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Suppress("LongMethod")
 @Composable
 fun GeneratorScreen(
-    viewModel: GeneratorViewModel = hiltViewModel(),
+    viewModel: GeneratorViewModel,
     onNavigateToPasswordHistory: () -> Unit,
-    navigateToVaultAddItem: (args: VaultAddEditArgs) -> Unit,
+    navigateToVaultAddItem: (route: VaultUnlockedGraph.VaultAddEditRoute) -> Unit,
     onNavigateBack: () -> Unit,
     onDimNavBarRequest: (Boolean) -> Unit,
     intentManager: IntentManager = LocalIntentManager.current,
@@ -160,7 +156,7 @@ fun GeneratorScreen(
         when (event) {
             is GeneratorEvent.NavigateToAddLogin -> {
                 navigateToVaultAddItem(
-                    VaultAddEditArgs(
+                    VaultUnlockedGraph.VaultAddEditRoute(
                         vaultAddEditType = VaultAddEditType.AddItem(
                             initialData = event.initialData,
                         ),
@@ -309,7 +305,6 @@ fun GeneratorScreen(
 
 //region Top App Bar Composables
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DefaultAppBar(
     scrollBehavior: TopAppBarScrollBehavior,
@@ -334,7 +329,6 @@ private fun DefaultAppBar(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ModalAppBar(
     generatorMode: GeneratorMode.Modal,
@@ -933,7 +927,7 @@ private fun PasswordCapitalLettersToggleItem(
     enabled: Boolean = true,
 ) {
     BitwardenSwitch(
-        label = "A—Z",
+        label = "A\u2013Z",
         contentDescription = stringResource(id = BitwardenString.uppercase_ato_z),
         isChecked = useCapitals,
         onCheckedChange = onPasswordToggleCapitalLettersChange,
@@ -951,7 +945,7 @@ private fun PasswordLowercaseLettersToggleItem(
     enabled: Boolean = true,
 ) {
     BitwardenSwitch(
-        label = "a—z",
+        label = "a\u2013z",
         contentDescription = stringResource(id = BitwardenString.lowercase_ato_z),
         isChecked = useLowercase,
         onCheckedChange = onPasswordToggleLowercaseLettersChange,
@@ -969,7 +963,7 @@ private fun PasswordNumbersToggleItem(
     enabled: Boolean = true,
 ) {
     BitwardenSwitch(
-        label = "0-9",
+        label = "0\u20139",
         contentDescription = stringResource(id = BitwardenString.numbers_zero_to_nine),
         isChecked = useNumbers,
         onCheckedChange = onPasswordToggleNumbersChange,
@@ -1617,16 +1611,3 @@ private fun RandomWordIncludeNumberToggleItem(
 }
 
 //endregion Random Word Composables
-
-@Preview(showBackground = true)
-@Composable
-private fun Generator_preview() {
-    BitwardenTheme {
-        GeneratorScreen(
-            navigateToVaultAddItem = {},
-            onNavigateToPasswordHistory = {},
-            onNavigateBack = {},
-            onDimNavBarRequest = {},
-        )
-    }
-}

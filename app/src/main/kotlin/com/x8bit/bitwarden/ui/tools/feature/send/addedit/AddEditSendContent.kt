@@ -177,6 +177,7 @@ fun AddEditSendContent(
             onPasswordCopyClick = addSendHandlers.onPasswordCopyClick,
             password = state.common.passwordInput,
             isEnabled = !policyDisablesSend && enforcedWhoCanAccess == null,
+            isExistingPasswordLocked = state.common.hasPassword,
             isSendsRestrictedByPolicy = policyDisablesSend,
             modifier = Modifier
                 .testTag("SendAuthTypeChooser")
@@ -242,7 +243,7 @@ private fun ColumnScope.TextTypeContent(
 ) {
     Spacer(modifier = Modifier.height(height = 8.dp))
     BitwardenTextField(
-        label = stringResource(id = BitwardenString.text_to_share),
+        label = stringResource(id = BitwardenString.text_to_share_required),
         readOnly = policyDisablesSend,
         value = textType.input,
         singleLine = false,

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -22,7 +21,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bitwarden.ui.platform.base.util.EventsEffect
 import com.bitwarden.ui.platform.base.util.standardHorizontalMargin
@@ -48,11 +46,10 @@ import kotlinx.collections.immutable.persistentListOf
 /**
  * Top level composable for the Setup Browser Autofill screen.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Suppress("LongMethod")
 @Composable
 fun SetupBrowserAutofillScreen(
-    viewModel: SetupBrowserAutofillViewModel = hiltViewModel(),
+    viewModel: SetupBrowserAutofillViewModel,
     intentManager: IntentManager = LocalIntentManager.current,
     onNavigateBack: () -> Unit,
 ) {
@@ -141,7 +138,7 @@ private fun SetupBrowserAutofillContent(
     ) {
         Spacer(Modifier.height(height = 24.dp))
         Text(
-            text = stringResource(id = BitwardenString.turn_on_browser_autofill_integration),
+            text = state.heading(),
             style = BitwardenTheme.typography.titleMedium,
             color = BitwardenTheme.colorScheme.text.primary,
             textAlign = TextAlign.Center,
@@ -151,13 +148,7 @@ private fun SetupBrowserAutofillContent(
         )
         Spacer(Modifier.height(height = 8.dp))
         Text(
-            text = stringResource(
-                id = if (state.browserCount > 1) {
-                    BitwardenString.youre_using_a_browser_that_requires_special_permissions_plural
-                } else {
-                    BitwardenString.youre_using_a_browser_that_requires_special_permissions_singular
-                },
-            ),
+            text = state.description(),
             style = BitwardenTheme.typography.bodyMedium,
             color = BitwardenTheme.colorScheme.text.primary,
             textAlign = TextAlign.Center,
@@ -212,9 +203,11 @@ private fun SetupBrowserAutofillDialogs(
     when (dialogState) {
         SetupBrowserAutofillState.DialogState.TurnOnLaterDialog -> {
             BitwardenTwoButtonDialog(
-                title = stringResource(BitwardenString.turn_on_browser_autofill_integration_later),
+                title = stringResource(
+                    id = BitwardenString.turn_on_browser_autofill_integration_later,
+                ),
                 message = stringResource(
-                    id = BitwardenString.return_to_complete_this_step_anytime_in_settings,
+                    id = BitwardenString.we_were_unable_to_automatically_open_the_autofill_settings,
                 ),
                 confirmButtonText = stringResource(id = BitwardenString.confirm),
                 dismissButtonText = stringResource(id = BitwardenString.cancel),
@@ -237,9 +230,12 @@ private fun SetupBrowserAutofillContent_preview() {
                 dialogState = null,
                 isInitialSetup = true,
                 browserAutofillSettingsOptions = persistentListOf(
-                    BrowserAutofillSettingsOption.BraveStable(enabled = true),
-                    BrowserAutofillSettingsOption.ChromeStable(enabled = false),
-                    BrowserAutofillSettingsOption.ChromeBeta(enabled = true),
+                    BrowserAutofillSettingsOption.BraveStable(isEnabled = true, isDefault = false),
+                    BrowserAutofillSettingsOption.ChromeStable(
+                        isEnabled = false,
+                        isDefault = false,
+                    ),
+                    BrowserAutofillSettingsOption.ChromeBeta(isEnabled = true, isDefault = false),
                 ),
             ),
             onWhyIsThisStepRequiredClick = { },

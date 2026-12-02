@@ -24,7 +24,6 @@ import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.util.Text
 import com.bitwarden.ui.util.asText
-import com.bitwarden.ui.util.concat
 import com.bitwarden.vault.CipherView
 import com.bitwarden.vault.DecryptCipherListResult
 import com.x8bit.bitwarden.data.auth.repository.AuthRepository
@@ -33,7 +32,10 @@ import com.x8bit.bitwarden.data.auth.repository.model.SwitchAccountResult
 import com.x8bit.bitwarden.data.auth.repository.model.UpdateKdfMinimumsResult
 import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.auth.repository.model.ValidatePasswordResult
+import com.x8bit.bitwarden.data.autofill.manager.AutofillPromptManager
 import com.x8bit.bitwarden.data.autofill.manager.browser.BrowserAutofillDialogManager
+import com.x8bit.bitwarden.data.autofill.model.AutofillPromptStatus
+import com.x8bit.bitwarden.data.autofill.model.browser.BrowserPackage
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
 import com.x8bit.bitwarden.data.billing.manager.UPGRADED_TO_PREMIUM_LEARN_MORE_URL
 import com.x8bit.bitwarden.data.billing.model.PremiumCard
@@ -76,10 +78,8 @@ import com.x8bit.bitwarden.ui.vault.feature.vault.util.toSnackbarData
 import com.x8bit.bitwarden.ui.vault.feature.vault.util.toVaultFilterData
 import com.x8bit.bitwarden.ui.vault.feature.vault.util.toViewState
 import com.x8bit.bitwarden.ui.vault.feature.vault.util.vaultFilterDataIfRequired
-import com.x8bit.bitwarden.ui.vault.model.VaultCardBrand
 import com.x8bit.bitwarden.ui.vault.model.VaultItemCipherType
 import com.x8bit.bitwarden.ui.vault.model.VaultItemListingType
-import com.x8bit.bitwarden.ui.vault.util.shortName
 import com.x8bit.bitwarden.ui.vault.util.toVaultItemCipherType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
@@ -89,6 +89,7 @@ import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -125,6 +126,7 @@ class VaultViewModel @Inject constructor(
     private val specialCircumstanceManager: SpecialCircumstanceManager,
     private val networkConnectionManager: NetworkConnectionManager,
     private val browserAutofillDialogManager: BrowserAutofillDialogManager,
+    private val autofillPromptManager: AutofillPromptManager,
     private val credentialExchangeRegistryManager: CredentialExchangeRegistryManager,
     private val userNotificationPolicyManager: UserNotificationPolicyManager,
     buildInfoManager: BuildInfoManager,
@@ -170,6 +172,10 @@ class VaultViewModel @Inject constructor(
             isIntroducingArchiveActionCardDismissed = settingsRepository
                 .getIntroducingArchiveActionCardDismissedFlow()
                 .value,
+            autofillPromptStatus = autofillPromptManager
+                .vaultAutofillPromptFlow
+                .value
+                .takeIf { featureFlagManager.getFeatureFlag(FlagKey.AutofillOffBanner) },
             validTotpIds = persistentSetOf(),
             collapsedSections = settingsRepository.collapsedVaultSections.toImmutableSet(),
             policyBanner = userNotificationPolicyManager.displayData?.let {
@@ -193,7 +199,7 @@ class VaultViewModel @Inject constructor(
         // Force a sync if a KDF update is detected as necessary to ensure we have the latest KDF
         // settings from the server. This handles the case where the user updated their KDF
         // settings on another device. Otherwise, attempt a sync based on the normal criteria.
-        if (authRepository.needsKdfUpdateToMinimums()) {
+        if (needsKdfUpdateToMinimums()) {
             mutableStateFlow.update { it.copy(isAwaitingKdfSync = true) }
             viewModelScope.launch {
                 vaultRepository.syncForResult(forced = true)
@@ -276,6 +282,7 @@ class VaultViewModel @Inject constructor(
             .map { VaultAction.Internal.FlightRecorderDataReceive(data = it) }
             .onEach(::sendAction)
             .launchIn(viewModelScope)
+
         settingsRepository
             .getIntroducingArchiveActionCardDismissedFlow()
             .map { VaultAction.Internal.IntroducingArchiveActionCardDismissedFlowReceive(it) }
@@ -291,6 +298,16 @@ class VaultViewModel @Inject constructor(
         userNotificationPolicyManager
             .displayDataFlow
             .map { VaultAction.Internal.UserNotificationPolicyReceive(policyInfo = it) }
+            .onEach(::sendAction)
+            .launchIn(viewModelScope)
+
+        combine(
+            autofillPromptManager.vaultAutofillPromptFlow,
+            featureFlagManager.getFeatureFlagFlow(FlagKey.AutofillOffBanner),
+        ) { autofillPromptStatus, isAutofillOffBannerEnabled ->
+            autofillPromptStatus.takeIf { isAutofillOffBannerEnabled }
+        }
+            .map { VaultAction.Internal.AutofillPromptStatusReceive(autofillPromptStatus = it) }
             .onEach(::sendAction)
             .launchIn(viewModelScope)
 
@@ -342,6 +359,7 @@ class VaultViewModel @Inject constructor(
                         .ThirdPartyBrowserAutofill(browserAutofillDialogManager.browserCount)
                         .takeIf {
                             vaultState.dialog == null &&
+                                !featureFlagManager.getFeatureFlag(FlagKey.AutofillOffBanner) &&
                                 browserAutofillDialogManager.shouldShowDialog
                         }
                         ?: vaultState.dialog,
@@ -412,6 +430,7 @@ class VaultViewModel @Inject constructor(
 
             VaultAction.UpgradeToPremiumClick -> handleUpgradeToPremiumClick()
             is VaultAction.DismissActionCardClick -> handleDismissActionCardClick(action)
+            VaultAction.AutofillActionCardOptOutClick -> handleAutofillActionCardOptOutClick()
             is VaultAction.ActionCardClick -> handleActionCardClick(action)
             is VaultAction.SectionHeaderClick -> handleSectionHeaderClick(action)
         }
@@ -498,7 +517,17 @@ class VaultViewModel @Inject constructor(
             is VaultState.ActionCardState.VaultPolicyBanner -> {
                 userNotificationPolicyManager.dismissBanner()
             }
+
+            VaultState.ActionCardState.SetUpAutofill,
+            is VaultState.ActionCardState.TurnOnBrowserAutofill,
+                -> {
+                autofillPromptManager.snoozeVaultPrompt()
+            }
         }
+    }
+
+    private fun handleAutofillActionCardOptOutClick() {
+        autofillPromptManager.optOutOfVaultPrompt()
     }
 
     private fun handleActionCardClick(action: VaultAction.ActionCardClick) {
@@ -532,6 +561,14 @@ class VaultViewModel @Inject constructor(
                     ),
                 )
                 userNotificationPolicyManager.dismissBanner()
+            }
+
+            VaultState.ActionCardState.SetUpAutofill -> {
+                sendEvent(VaultEvent.NavigateToSetupAutofill)
+            }
+
+            is VaultState.ActionCardState.TurnOnBrowserAutofill -> {
+                sendEvent(VaultEvent.NavigateToSetupBrowserAutofill)
             }
         }
     }
@@ -739,7 +776,11 @@ class VaultViewModel @Inject constructor(
             sendEvent(VaultEvent.NavigateToItemListing(VaultItemListingType.Archive))
         } else {
             mutableStateFlow.update {
-                it.copy(dialog = VaultState.DialogState.ArchiveRequiresPremium)
+                it.copy(
+                    dialog = VaultState.DialogState.ArchiveRequiresPremium(
+                        isInAppUpgradeAvailable = premiumStateManager.isInAppUpgradeAvailable(),
+                    ),
+                )
             }
         }
     }
@@ -1087,7 +1128,11 @@ class VaultViewModel @Inject constructor(
     private fun handleArchiveClick(action: ListingItemOverflowAction.VaultAction.ArchiveClick) {
         if (!state.isPremium) {
             mutableStateFlow.update {
-                it.copy(dialog = VaultState.DialogState.ArchiveRequiresPremium)
+                it.copy(
+                    dialog = VaultState.DialogState.ArchiveRequiresPremium(
+                        isInAppUpgradeAvailable = premiumStateManager.isInAppUpgradeAvailable(),
+                    ),
+                )
             }
             return
         }
@@ -1214,6 +1259,10 @@ class VaultViewModel @Inject constructor(
                 handleIntroducingArchiveActionCardDismissedFlowReceive(action)
             }
 
+            is VaultAction.Internal.AutofillPromptStatusReceive -> {
+                handleAutofillPromptStatusReceive(action)
+            }
+
             is VaultAction.Internal.CollapsedSectionsReceive -> {
                 handleCollapsedSectionsReceive(action)
             }
@@ -1269,7 +1318,7 @@ class VaultViewModel @Inject constructor(
 
     private fun handleKdfSyncCompletedReceive() {
         mutableStateFlow.update { it.copy(isAwaitingKdfSync = false) }
-        if (authRepository.needsKdfUpdateToMinimums()) {
+        if (needsKdfUpdateToMinimums()) {
             mutableStateFlow.update {
                 @Suppress("MaxLineLength")
                 it.copy(
@@ -1403,6 +1452,12 @@ class VaultViewModel @Inject constructor(
         mutableStateFlow.update {
             it.copy(isIntroducingArchiveActionCardDismissed = action.isDismissed)
         }
+    }
+
+    private fun handleAutofillPromptStatusReceive(
+        action: VaultAction.Internal.AutofillPromptStatusReceive,
+    ) {
+        mutableStateFlow.update { it.copy(autofillPromptStatus = action.autofillPromptStatus) }
     }
 
     private fun handleCollapsedSectionsReceive(
@@ -1669,7 +1724,7 @@ class VaultViewModel @Inject constructor(
         shouldShowDecryptionAlert: Boolean,
         vaultData: DataState.Loaded<VaultData>,
     ): VaultState.DialogState? =
-        if (!state.isAwaitingKdfSync && authRepository.needsKdfUpdateToMinimums()) {
+        if (!state.isAwaitingKdfSync && needsKdfUpdateToMinimums()) {
             VaultState.DialogState.VaultLoadKdfUpdateRequired(
                 title = BitwardenString.update_your_encryption_settings.asText(),
                 message = BitwardenString
@@ -1873,10 +1928,24 @@ class VaultViewModel @Inject constructor(
         action: VaultAction.KdfUpdatePasswordRepromptSubmit,
     ) {
         viewModelScope.launch {
-            val result = authRepository.updateKdfToMinimumsIfNeeded(password = action.password)
+            val result = authRepository
+                .activeUserId
+                ?.let { userId ->
+                    authRepository.updateKdfToMinimumsIfNeeded(
+                        userId = userId,
+                        password = action.password,
+                    )
+                }
+                ?: UpdateKdfMinimumsResult.ActiveAccountNotFound
             sendAction(action = VaultAction.Internal.UpdatedKdfToMinimumsReceived(result))
         }
     }
+
+    private fun needsKdfUpdateToMinimums(): Boolean =
+        authRepository
+            .activeUserId
+            ?.let { authRepository.needsKdfUpdateToMinimums(userId = it) }
+            ?: false
 
     private fun showGenericError(
         message: Text = BitwardenString.generic_error_message.asText(),
@@ -1928,6 +1997,7 @@ data class VaultState(
     val hasShownDecryptionFailureAlert: Boolean,
     val restrictItemTypesPolicyOrgIds: List<String>,
     val isIntroducingArchiveActionCardDismissed: Boolean,
+    val autofillPromptStatus: AutofillPromptStatus? = null,
     val premiumCard: PremiumCard = PremiumCard.NONE,
     val isUpgradedToPremiumCardEligible: Boolean = false,
     val isAwaitingKdfSync: Boolean = false,
@@ -1953,6 +2023,7 @@ data class VaultState(
                             button = it.buttonText,
                         )
                     }
+                    ?: autofillActionCard
                     ?: ActionCardState.UpgradedToPremium
                         .takeIf { isUpgradedToPremiumCardEligible }
                     ?: ActionCardState.UpgradePremium.takeIf { premiumCard == PremiumCard.UPGRADE }
@@ -1974,6 +2045,7 @@ data class VaultState(
                             button = it.buttonText,
                         )
                     }
+                    ?: autofillActionCard
                     ?: ActionCardState.UpgradePremium.takeIf { premiumCard == PremiumCard.UPGRADE }
                     ?: ActionCardState.PremiumNeedsAttention.takeIf {
                         premiumCard == PremiumCard.NEEDS_ATTENTION
@@ -1983,6 +2055,21 @@ data class VaultState(
 
             is ViewState.Error,
             ViewState.Loading,
+                -> null
+        }
+
+    /**
+     * The autofill action card to display, or null if autofill needs no attention on the vault.
+     */
+    private val autofillActionCard: ActionCardState?
+        get() = when (val prompt = autofillPromptStatus) {
+            AutofillPromptStatus.AutofillOff -> ActionCardState.SetUpAutofill
+            is AutofillPromptStatus.BrowserOff -> {
+                ActionCardState.TurnOnBrowserAutofill(browserPackage = prompt.browserPackage)
+            }
+
+            AutofillPromptStatus.On,
+            null,
                 -> null
         }
 
@@ -2219,8 +2306,7 @@ data class VaultState(
             /**
              * Represents a card item within the vault, storing details about a user's payment card.
              *
-             * @property brand The brand of the card, e.g., Visa, MasterCard.
-             * @property lastFourDigits The last four digits of the card number.
+             * @property subtitle The card summary from the SDK, e.g. "Visa, *4242".
              */
             @Parcelize
             data class Card(
@@ -2234,18 +2320,9 @@ data class VaultState(
                 override val overflowOptions: ImmutableList<ListingItemOverflowAction.VaultAction>,
                 override val shouldShowMasterPasswordReprompt: Boolean,
                 override val hasDecryptionError: Boolean,
-                private val brand: VaultCardBrand? = null,
-                val lastFourDigits: Text? = null,
+                val subtitle: Text? = null,
             ) : VaultItem() {
-                override val supportingLabel: Text?
-                    get() = when {
-                        brand != null && lastFourDigits != null ->
-                            brand.shortName.concat(", *".asText(), lastFourDigits)
-
-                        brand != null -> brand.shortName
-                        lastFourDigits != null -> "*".asText().concat(lastFourDigits)
-                        else -> null
-                    }
+                override val supportingLabel: Text? get() = subtitle
 
                 override val type: VaultItemCipherType get() = VaultItemCipherType.CARD
             }
@@ -2411,6 +2488,22 @@ data class VaultState(
          * Indicates that the import items card should be displayed.
          */
         data object ImportItems : ActionCardState()
+
+        /**
+         * Indicates that Bitwarden is not the selected autofill service and the user should be
+         * prompted to set up autofill.
+         */
+        data object SetUpAutofill : ActionCardState()
+
+        /**
+         * Indicates that Bitwarden is the selected autofill service, but the default browser has
+         * third party autofill turned off.
+         *
+         * @property browserPackage The default browser that needs third party autofill turned on.
+         */
+        data class TurnOnBrowserAutofill(
+            val browserPackage: BrowserPackage,
+        ) : ActionCardState()
     }
 
     /**
@@ -2422,7 +2515,9 @@ data class VaultState(
          * Displays a dialog to the user indicating that archiving requires a Premium account.
          */
         @Parcelize
-        data object ArchiveRequiresPremium : DialogState()
+        data class ArchiveRequiresPremium(
+            val isInAppUpgradeAvailable: Boolean,
+        ) : DialogState()
 
         /**
          * Displays a dialog with a loading indicator.
@@ -2567,6 +2662,16 @@ sealed class VaultEvent {
      * Navigate to the import logins screen.
      */
     data object NavigateToImportLogins : VaultEvent()
+
+    /**
+     * Navigate to the setup autofill screen.
+     */
+    data object NavigateToSetupAutofill : VaultEvent()
+
+    /**
+     * Navigate to the setup browser autofill screen.
+     */
+    data object NavigateToSetupBrowserAutofill : VaultEvent()
 
     /**
      * Indicates that we should prompt the user for app review.
@@ -2858,6 +2963,11 @@ sealed class VaultAction {
     ) : VaultAction()
 
     /**
+     * User clicked "Don't remind me again" on an autofill action card.
+     */
+    data object AutofillActionCardOptOutClick : VaultAction()
+
+    /**
      * User clicked the header of the given [section] to expand or collapse it.
      */
     data class SectionHeaderClick(
@@ -3024,6 +3134,13 @@ sealed class VaultAction {
          */
         data class IntroducingArchiveActionCardDismissedFlowReceive(
             val isDismissed: Boolean,
+        ) : Internal()
+
+        /**
+         * Indicates that the autofill prompt to show on the vault has been updated.
+         */
+        data class AutofillPromptStatusReceive(
+            val autofillPromptStatus: AutofillPromptStatus?,
         ) : Internal()
 
         /**

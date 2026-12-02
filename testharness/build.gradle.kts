@@ -14,7 +14,9 @@ plugins {
 configure<ApplicationExtension> {
     namespace = "com.bitwarden.testharness"
     compileSdk {
-        version = release(libs.versions.compileSdk.get().toInt())
+        version = release(libs.versions.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+        }
     }
 
     defaultConfig {
@@ -93,7 +95,10 @@ dependencies {
     // Hilt DI
     implementation(libs.google.hilt.android)
     ksp(libs.google.hilt.compiler)
-    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
 
     // Compose UI
     implementation(platform(libs.androidx.compose.bom))

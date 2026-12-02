@@ -38,6 +38,7 @@ import com.x8bit.bitwarden.data.vault.repository.model.CreateSendResult
 import com.x8bit.bitwarden.data.vault.repository.model.DeleteSendResult
 import com.x8bit.bitwarden.data.vault.repository.model.RemovePasswordSendResult
 import com.x8bit.bitwarden.data.vault.repository.model.UpdateSendResult
+import com.x8bit.bitwarden.ui.platform.feature.vaultunlocked.VaultUnlockedGraph
 import com.x8bit.bitwarden.ui.platform.model.SnackbarRelay
 import com.x8bit.bitwarden.ui.tools.feature.generator.model.GeneratorMode
 import com.x8bit.bitwarden.ui.tools.feature.send.addedit.model.AddEditSendType
@@ -52,6 +53,9 @@ import com.x8bit.bitwarden.ui.tools.feature.send.addedit.util.toSendType
 import com.x8bit.bitwarden.ui.tools.feature.send.addedit.util.toSendView
 import com.x8bit.bitwarden.ui.tools.feature.send.model.SendItemType
 import com.x8bit.bitwarden.ui.tools.feature.send.util.toSendUrl
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -68,7 +72,6 @@ import kotlinx.parcelize.Parcelize
 import java.time.Clock
 import java.time.Instant
 import java.time.temporal.ChronoUnit
-import javax.inject.Inject
 
 private const val KEY_STATE = "state"
 
@@ -100,11 +103,22 @@ private fun String?.splitToDomains(): ImmutableList<String> = this
     .toImmutableList()
 
 /**
+ * Converts this [VaultUnlockedGraph.AddEditSendRoute] into the [AddEditSendType] it represents.
+ */
+private fun VaultUnlockedGraph.AddEditSendRoute.toAddEditSendType(): AddEditSendType =
+    when (modeType) {
+        ModeType.ADD -> AddEditSendType.AddItem
+        ModeType.COPY -> AddEditSendType.CopyItem(sendItemId = requireNotNull(sendId))
+        ModeType.EDIT -> AddEditSendType.EditItem(sendItemId = requireNotNull(sendId))
+    }
+
+/**
  * View model for the add/edit send screen.
  */
 @Suppress("TooManyFunctions", "LongParameterList", "LargeClass")
-@HiltViewModel
-class AddEditSendViewModel @Inject constructor(
+@HiltViewModel(assistedFactory = AddEditSendViewModel.Factory::class)
+class AddEditSendViewModel @AssistedInject constructor(
+    @Assisted route: VaultUnlockedGraph.AddEditSendRoute,
     savedStateHandle: SavedStateHandle,
     authRepo: AuthRepository,
     generatorRepository: GeneratorRepository,
@@ -124,9 +138,8 @@ class AddEditSendViewModel @Inject constructor(
         // Check to see if we are navigating here from an external source
         val specialCircumstance = specialCircumstanceManager.specialCircumstance
         val shareSendType = specialCircumstance.toSendType()
-        val args = savedStateHandle.toAddEditSendArgs()
-        val sendType = args.sendType
-        val addEditSendType = args.addEditSendType
+        val sendType = route.sendType
+        val addEditSendType = route.toAddEditSendType()
         val effectiveSendPolicy = policyManager.getEffectiveSendPolicy()
         val isSendControlsEnabled = featureFlagManager.getFeatureFlag(key = FlagKey.SendControls)
 
@@ -199,6 +212,17 @@ class AddEditSendViewModel @Inject constructor(
         )
     },
 ) {
+    /**
+     * Factory for creating an [AddEditSendViewModel] for a specific
+     * [VaultUnlockedGraph.AddEditSendRoute].
+     */
+    @AssistedFactory
+    interface Factory {
+        /**
+         * Creates an [AddEditSendViewModel] for the given [route].
+         */
+        fun create(route: VaultUnlockedGraph.AddEditSendRoute): AddEditSendViewModel
+    }
 
     init {
         state
@@ -506,6 +530,27 @@ class AddEditSendViewModel @Inject constructor(
     }
 
     /**
+     * Returns the error to show when a required field is missing, or `null` when every required
+     * field is filled in.
+     */
+    private fun AddEditSendState.ViewState.Content.requiredFieldErrorOrNull():
+        AddEditSendState.DialogState.Error? {
+        // Whitespace-only text is intentionally allowed to match web behavior.
+        val isTextMissing = (selectedType as? AddEditSendState.ViewState.Content.SendType.Text)
+            ?.input
+            ?.isEmpty() == true
+        val missingField = when {
+            common.name.isBlank() -> BitwardenString.send_name
+            isTextMissing -> BitwardenString.text_to_share
+            else -> return null
+        }
+        return AddEditSendState.DialogState.Error(
+            title = BitwardenString.an_error_has_occurred.asText(),
+            message = BitwardenString.validation_field_required.asText(missingField.asText()),
+        )
+    }
+
+    /**
      * Returns the error to show when any of [emails] falls outside the recipient domains the
      * SendControls policy allows, or `null` when every recipient is acceptable.
      */
@@ -696,6 +741,7 @@ class AddEditSendViewModel @Inject constructor(
                         message = BitwardenString
                             .sharing_with_specific_people_is_a_premium_feature
                             .asText(),
+                        isInAppUpgradeAvailable = premiumStateManager.isInAppUpgradeAvailable(),
                     ),
                 )
             }
@@ -793,17 +839,8 @@ class AddEditSendViewModel @Inject constructor(
     @Suppress("LongMethod")
     private fun handleSaveClick() {
         onContent { content ->
-            if (content.common.name.isBlank()) {
-                mutableStateFlow.update {
-                    it.copy(
-                        dialogState = AddEditSendState.DialogState.Error(
-                            title = BitwardenString.an_error_has_occurred.asText(),
-                            message = BitwardenString.validation_field_required.asText(
-                                BitwardenString.name.asText(),
-                            ),
-                        ),
-                    )
-                }
+            content.requiredFieldErrorOrNull()?.let { error ->
+                mutableStateFlow.update { it.copy(dialogState = error) }
                 return@onContent
             }
 
@@ -854,6 +891,8 @@ class AddEditSendViewModel @Inject constructor(
                             it.copy(
                                 dialogState = AddEditSendState.DialogState.PremiumRequired(
                                     message = BitwardenString.send_file_premium_required.asText(),
+                                    isInAppUpgradeAvailable = premiumStateManager
+                                        .isInAppUpgradeAvailable(),
                                 ),
                             )
                         }
@@ -1265,6 +1304,7 @@ data class AddEditSendState(
         @Parcelize
         data class PremiumRequired(
             val message: Text,
+            val isInAppUpgradeAvailable: Boolean,
         ) : DialogState()
     }
 }

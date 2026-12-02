@@ -11,7 +11,9 @@ plugins {
 configure<LibraryExtension> {
     namespace = "com.bitwarden.core"
     compileSdk {
-        version = release(libs.versions.compileSdk.get().toInt())
+        version = release(libs.versions.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+        }
     }
 
     defaultConfig {
@@ -44,6 +46,7 @@ configure<LibraryExtension> {
 dependencies {
     implementation(project(":annotation"))
 
+    implementation(libs.androidx.biometrics)
     implementation(libs.google.hilt.android)
     ksp(libs.google.hilt.compiler)
     implementation(libs.kotlinx.collections.immutable)

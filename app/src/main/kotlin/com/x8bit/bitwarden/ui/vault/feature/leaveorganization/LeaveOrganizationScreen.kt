@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
@@ -25,7 +24,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bitwarden.ui.platform.base.util.EventsEffect
 import com.bitwarden.ui.platform.base.util.standardHorizontalMargin
@@ -46,11 +44,10 @@ import com.x8bit.bitwarden.ui.vault.feature.leaveorganization.handlers.rememberL
 /**
  * Top-level composable for the Leave Organization screen.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LeaveOrganizationScreen(
     onNavigateBack: () -> Unit,
-    viewModel: LeaveOrganizationViewModel = hiltViewModel(),
+    viewModel: LeaveOrganizationViewModel,
     intentManager: IntentManager = LocalIntentManager.current,
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
@@ -212,7 +209,6 @@ private fun LeaveOrganizationContent(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Preview(showBackground = true)
 @Composable
 private fun LeaveOrganizationScreen_preview() {

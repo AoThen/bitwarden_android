@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
@@ -19,7 +18,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bitwarden.ui.platform.base.util.EventsEffect
 import com.bitwarden.ui.platform.base.util.standardHorizontalMargin
@@ -44,12 +42,11 @@ import kotlinx.collections.immutable.persistentListOf
 /**
  * Displays the screen for adding or editing a folder item.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Suppress("LongMethod")
 @Composable
 fun FolderAddEditScreen(
     onNavigateBack: () -> Unit,
-    viewModel: FolderAddEditViewModel = hiltViewModel(),
+    viewModel: FolderAddEditViewModel,
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
     var shouldShowConfirmationDialog by rememberSaveable { mutableStateOf(false) }

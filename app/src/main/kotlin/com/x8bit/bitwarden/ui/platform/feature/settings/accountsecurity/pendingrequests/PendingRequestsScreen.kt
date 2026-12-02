@@ -22,7 +22,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -112,7 +111,6 @@ fun PendingRequestsScreen(
         showBottomSheet = !hideBottomSheet,
         sheetTitle = stringResource(BitwardenString.enable_notifications),
         onDismiss = { viewModel.trySendAction(PendingRequestsAction.HideBottomSheet) },
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         modifier = Modifier.statusBarsPadding(),
     ) { animatedOnDismiss ->
         PendingRequestsBottomSheetContent(
@@ -128,7 +126,7 @@ fun PendingRequestsScreen(
             .nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             BitwardenTopAppBar(
-                title = stringResource(id = BitwardenString.pending_log_in_requests),
+                title = stringResource(id = BitwardenString.pending_access_requests),
                 scrollBehavior = scrollBehavior,
                 navigationIcon = rememberVectorPainter(id = BitwardenDrawable.ic_close),
                 navigationIconContentDescription = stringResource(id = BitwardenString.close),

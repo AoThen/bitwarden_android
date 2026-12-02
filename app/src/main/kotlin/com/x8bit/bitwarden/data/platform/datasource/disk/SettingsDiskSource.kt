@@ -113,6 +113,28 @@ interface SettingsDiskSource : FlightRecorderDiskSource {
     var browserAutofillDialogReshowTime: Instant?
 
     /**
+     * Whether the user has opted out of the autofill banner on the vault ("Don't remind me
+     * again"). This applies to every account on the device.
+     */
+    var isAutofillBannerOptedOut: Boolean?
+
+    /**
+     * Emits updates that track [isAutofillBannerOptedOut].
+     */
+    val isAutofillBannerOptedOutFlow: Flow<Boolean?>
+
+    /**
+     * The time at which the autofill banner on the vault is allowed to be shown again after
+     * being dismissed. This applies to every account on the device.
+     */
+    var autofillBannerReshowTime: Instant?
+
+    /**
+     * Emits updates that track [autofillBannerReshowTime].
+     */
+    val autofillBannerReshowTimeFlow: Flow<Instant?>
+
+    /**
      * Clears all the settings data for the given user.
      */
     fun clearData(userId: String)
@@ -251,6 +273,39 @@ interface SettingsDiskSource : FlightRecorderDiskSource {
      * Emits updates that track [getPremiumUpgradePending] for the given [userId].
      */
     fun getPremiumUpgradePendingFlow(userId: String): Flow<Boolean?>
+
+    /**
+     * Retrieves the stored value of whether the plan badge should be shown for the given
+     * [userId].
+     */
+    fun getShouldShowPlanBadge(userId: String): Boolean?
+
+    /**
+     * Stores whether the plan badge should be shown for the given [userId].
+     */
+    fun storeShouldShowPlanBadge(userId: String, shouldShow: Boolean?)
+
+    /**
+     * Emits updates that track [getShouldShowPlanBadge] for the given [userId].
+     */
+    fun getShouldShowPlanBadgeFlow(userId: String): Flow<Boolean?>
+
+    /**
+     * Retrieves whether the given [userId] should be asked to turn biometric unlock back on the
+     * next time they unlock their vault.
+     */
+    fun getShouldOfferBiometricsRestore(userId: String): Boolean?
+
+    /**
+     * Stores whether the given [userId] should be asked to turn biometric unlock back on the next
+     * time they unlock their vault.
+     */
+    fun storeShouldOfferBiometricsRestore(userId: String, shouldOffer: Boolean?)
+
+    /**
+     * Emits updates that track [getShouldOfferBiometricsRestore] for the given [userId].
+     */
+    fun getShouldOfferBiometricsRestoreFlow(userId: String): Flow<Boolean?>
 
     /**
      * Retrieves the biometric integrity validity for the given [userId] and

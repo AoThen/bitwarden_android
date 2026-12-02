@@ -48,14 +48,15 @@ import com.bitwarden.ui.util.performLogoutAccountClick
 import com.bitwarden.ui.util.performRemoveAccountClick
 import com.bitwarden.ui.util.performYesDialogButtonClick
 import com.bitwarden.vault.CipherType
+import com.x8bit.bitwarden.data.autofill.model.AutofillPromptStatus
+import com.x8bit.bitwarden.data.autofill.model.browser.BrowserPackage
 import com.x8bit.bitwarden.data.billing.model.PremiumCard
 import com.x8bit.bitwarden.data.platform.repository.model.VaultSection
 import com.x8bit.bitwarden.ui.platform.base.BitwardenComposeTest
+import com.x8bit.bitwarden.ui.platform.feature.vaultunlocked.VaultUnlockedGraph
 import com.x8bit.bitwarden.ui.platform.manager.review.AppReviewManager
 import com.x8bit.bitwarden.ui.platform.model.FeatureFlagsState
 import com.x8bit.bitwarden.ui.vault.components.model.CreateVaultItemType
-import com.x8bit.bitwarden.ui.vault.feature.addedit.VaultAddEditArgs
-import com.x8bit.bitwarden.ui.vault.feature.item.VaultItemArgs
 import com.x8bit.bitwarden.ui.vault.feature.itemlisting.model.ListingItemOverflowAction
 import com.x8bit.bitwarden.ui.vault.feature.vault.model.VaultFilterData
 import com.x8bit.bitwarden.ui.vault.feature.vault.model.VaultFilterType
@@ -86,9 +87,11 @@ class VaultScreenTest : BitwardenComposeTest() {
     private var onNavigateToAutofillCalled = false
     private var onNavigateToPlanCalled = false
     private var onNavigateToImportLoginsCalled = false
+    private var onNavigateToSetupAutofillCalled = false
+    private var onNavigateToSetupBrowserAutofillCalled = false
     private var onNavigateToVaultAddItemScreenCalled = false
-    private var onNavigateToVaultItemArgs: VaultItemArgs? = null
-    private var onNavigateToVaultEditItemArgs: VaultAddEditArgs? = null
+    private var onNavigateToVaultItemRoute: VaultUnlockedGraph.VaultItemRoute? = null
+    private var onNavigateToVaultEditItemArgs: VaultUnlockedGraph.VaultAddEditRoute? = null
     private var onNavigateToVaultItemListingType: VaultItemListingType? = null
     private var onDimBottomNavBarRequestCalled = false
     private var onNavigateToVerificationCodeScreen = false
@@ -116,13 +119,17 @@ class VaultScreenTest : BitwardenComposeTest() {
             VaultScreen(
                 viewModel = viewModel,
                 onNavigateToVaultAddItemScreen = { onNavigateToVaultAddItemScreenCalled = true },
-                onNavigateToVaultItemScreen = { onNavigateToVaultItemArgs = it },
+                onNavigateToVaultItemScreen = { onNavigateToVaultItemRoute = it },
                 onNavigateToVaultEditItemScreen = { onNavigateToVaultEditItemArgs = it },
                 onNavigateToVaultItemListingScreen = { onNavigateToVaultItemListingType = it },
                 onDimBottomNavBarRequest = { onDimBottomNavBarRequestCalled = true },
                 onNavigateToVerificationCodeScreen = { onNavigateToVerificationCodeScreen = true },
                 onNavigateToSearchVault = { onNavigateToSearchScreen = true },
                 onNavigateToImportLogins = { onNavigateToImportLoginsCalled = true },
+                onNavigateToSetupAutofill = { onNavigateToSetupAutofillCalled = true },
+                onNavigateToSetupBrowserAutofill = {
+                    onNavigateToSetupBrowserAutofillCalled = true
+                },
                 onNavigateToAddFolderScreen = { folderName ->
                     onNavigateToAddFolderCalled = true
                     onNavigateToAddFolderParentFolderName = folderName
@@ -940,7 +947,11 @@ class VaultScreenTest : BitwardenComposeTest() {
     fun `ArchiveRequiresPremium dialog should display based on state`() {
         composeTestRule.assertNoDialogExists()
         mutableStateFlow.update {
-            it.copy(dialog = VaultState.DialogState.ArchiveRequiresPremium)
+            it.copy(
+                dialog = VaultState.DialogState.ArchiveRequiresPremium(
+                    isInAppUpgradeAvailable = true,
+                ),
+            )
         }
 
         composeTestRule
@@ -948,7 +959,7 @@ class VaultScreenTest : BitwardenComposeTest() {
             .assert(hasAnyAncestor(isDialog()))
             .assertIsDisplayed()
         composeTestRule
-            .onNodeWithText(text = "Upgrade to Premium")
+            .onNodeWithText(text = "Explore Premium")
             .assert(hasAnyAncestor(isDialog()))
             .performClick()
 
@@ -1130,8 +1141,8 @@ class VaultScreenTest : BitwardenComposeTest() {
         val type = VaultItemCipherType.LOGIN
         mutableEventFlow.tryEmit(VaultEvent.NavigateToVaultItem(itemId = id, type = type))
         assertEquals(
-            VaultItemArgs(vaultItemId = id, cipherType = type),
-            onNavigateToVaultItemArgs,
+            VaultUnlockedGraph.VaultItemRoute(vaultItemId = id, cipherType = type),
+            onNavigateToVaultItemRoute,
         )
     }
 
@@ -1143,7 +1154,7 @@ class VaultScreenTest : BitwardenComposeTest() {
             VaultEvent.NavigateToEditVaultItem(itemId = id, type = type),
         )
         assertEquals(
-            VaultAddEditArgs(
+            VaultUnlockedGraph.VaultAddEditRoute(
                 vaultAddEditType = VaultAddEditType.EditItem(vaultItemId = id),
                 vaultItemCipherType = type,
             ),
@@ -1785,6 +1796,149 @@ class VaultScreenTest : BitwardenComposeTest() {
         verify(exactly = 1) {
             viewModel.trySendAction(
                 VaultAction.DismissActionCardClick(VaultState.ActionCardState.IntroducingArchive),
+            )
+        }
+    }
+
+    @Test
+    fun `SetUpAutofill action card should display when autofill is off`() {
+        mutableStateFlow.value = DEFAULT_STATE.copy(
+            viewState = DEFAULT_CONTENT_VIEW_STATE,
+            autofillPromptStatus = AutofillPromptStatus.AutofillOff,
+        )
+
+        composeTestRule.onNodeWithText(text = "Set up autofill").assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText(
+                text = "Bitwarden can suggest your passwords and other credentials when you " +
+                    "sign in to apps and websites.",
+            )
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText(text = "Turn on autofill").assertIsDisplayed()
+        composeTestRule.onNodeWithText(text = "Don’t remind me again").assertIsDisplayed()
+    }
+
+    @Test
+    fun `SetUpAutofill action card CTA click should send ActionCardClick`() {
+        mutableStateFlow.value = DEFAULT_STATE.copy(
+            viewState = DEFAULT_CONTENT_VIEW_STATE,
+            autofillPromptStatus = AutofillPromptStatus.AutofillOff,
+        )
+
+        composeTestRule.onNodeWithText(text = "Turn on autofill").performClick()
+
+        verify(exactly = 1) {
+            viewModel.trySendAction(
+                VaultAction.ActionCardClick(VaultState.ActionCardState.SetUpAutofill),
+            )
+        }
+    }
+
+    @Test
+    fun `SetUpAutofill action card opt out click should send AutofillActionCardOptOutClick`() {
+        mutableStateFlow.value = DEFAULT_STATE.copy(
+            viewState = DEFAULT_CONTENT_VIEW_STATE,
+            autofillPromptStatus = AutofillPromptStatus.AutofillOff,
+        )
+
+        composeTestRule.onNodeWithText(text = "Don’t remind me again").performClick()
+
+        verify(exactly = 1) {
+            viewModel.trySendAction(VaultAction.AutofillActionCardOptOutClick)
+        }
+    }
+
+    @Test
+    fun `SetUpAutofill action card dismiss click should send DismissActionCardClick`() {
+        mutableStateFlow.value = DEFAULT_STATE.copy(
+            viewState = DEFAULT_CONTENT_VIEW_STATE,
+            autofillPromptStatus = AutofillPromptStatus.AutofillOff,
+        )
+
+        composeTestRule.onNodeWithContentDescription(label = "Close").performClick()
+
+        verify(exactly = 1) {
+            viewModel.trySendAction(
+                VaultAction.DismissActionCardClick(VaultState.ActionCardState.SetUpAutofill),
+            )
+        }
+    }
+
+    @Test
+    fun `TurnOnBrowserAutofill action card should display the default browser name`() {
+        mutableStateFlow.value = DEFAULT_STATE.copy(
+            viewState = DEFAULT_CONTENT_VIEW_STATE,
+            autofillPromptStatus = AutofillPromptStatus.BrowserOff(
+                browserPackage = BrowserPackage.BRAVE_RELEASE,
+            ),
+        )
+
+        composeTestRule.onNodeWithText(text = "Turn on autofill in Brave").assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText(
+                text = "Brave needs one more setting before Bitwarden can fill your passwords.",
+            )
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText(text = "Turn on in Brave").assertIsDisplayed()
+        composeTestRule.onNodeWithText(text = "Don’t remind me again").assertIsDisplayed()
+    }
+
+    @Test
+    fun `TurnOnBrowserAutofill action card CTA click should send ActionCardClick`() {
+        mutableStateFlow.value = DEFAULT_STATE.copy(
+            viewState = DEFAULT_CONTENT_VIEW_STATE,
+            autofillPromptStatus = AutofillPromptStatus.BrowserOff(
+                browserPackage = BrowserPackage.CHROME_STABLE,
+            ),
+        )
+
+        composeTestRule.onNodeWithText(text = "Turn on in Chrome").performClick()
+
+        verify(exactly = 1) {
+            viewModel.trySendAction(
+                VaultAction.ActionCardClick(
+                    VaultState.ActionCardState.TurnOnBrowserAutofill(
+                        browserPackage = BrowserPackage.CHROME_STABLE,
+                    ),
+                ),
+            )
+        }
+    }
+
+    @Test
+    fun `TurnOnBrowserAutofill action card opt out click should send OptOutClick`() {
+        mutableStateFlow.value = DEFAULT_STATE.copy(
+            viewState = DEFAULT_CONTENT_VIEW_STATE,
+            autofillPromptStatus = AutofillPromptStatus.BrowserOff(
+                browserPackage = BrowserPackage.CHROME_STABLE,
+            ),
+        )
+
+        composeTestRule.onNodeWithText(text = "Don’t remind me again").performClick()
+
+        verify(exactly = 1) {
+            viewModel.trySendAction(VaultAction.AutofillActionCardOptOutClick)
+        }
+    }
+
+    @Test
+    fun `TurnOnBrowserAutofill action card dismiss click should send DismissActionCardClick`() {
+        mutableStateFlow.value = DEFAULT_STATE.copy(
+            viewState = DEFAULT_CONTENT_VIEW_STATE,
+            autofillPromptStatus = AutofillPromptStatus.BrowserOff(
+                browserPackage = BrowserPackage.CHROME_STABLE,
+            ),
+        )
+
+        composeTestRule.onNodeWithContentDescription(label = "Close").performClick()
+
+        verify(exactly = 1) {
+            viewModel.trySendAction(
+                VaultAction.DismissActionCardClick(
+                    VaultState.ActionCardState.TurnOnBrowserAutofill(
+                        browserPackage = BrowserPackage.CHROME_STABLE,
+                    ),
+                ),
             )
         }
     }
@@ -2630,6 +2784,18 @@ class VaultScreenTest : BitwardenComposeTest() {
     fun `when NavigateToImportLogins is sent, it should call onNavigateToImportLogins`() {
         mutableEventFlow.tryEmit(VaultEvent.NavigateToImportLogins)
         assertTrue(onNavigateToImportLoginsCalled)
+    }
+
+    @Test
+    fun `when NavigateToSetupAutofill is sent, it should call onNavigateToSetupAutofill`() {
+        mutableEventFlow.tryEmit(VaultEvent.NavigateToSetupAutofill)
+        assertTrue(onNavigateToSetupAutofillCalled)
+    }
+
+    @Test
+    fun `when NavigateToSetupBrowserAutofill is sent, it should call its callback`() {
+        mutableEventFlow.tryEmit(VaultEvent.NavigateToSetupBrowserAutofill)
+        assertTrue(onNavigateToSetupBrowserAutofillCalled)
     }
 
     @Test
