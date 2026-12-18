@@ -16,7 +16,6 @@ class CompleteRegistrationHandler(
     val onPasswordInputChange: (String) -> Unit,
     val onConfirmPasswordInputChange: (String) -> Unit,
     val onPasswordHintChange: (String) -> Unit,
-    val onCheckDataBreachesToggle: (Boolean) -> Unit,
     val onMakeStrongPassword: () -> Unit,
     val onLearnToPreventLockout: () -> Unit,
     val onCallToAction: () -> Unit,
@@ -53,13 +52,6 @@ class CompleteRegistrationHandler(
             onPasswordHintChange = {
                 viewModel.trySendAction(
                     CompleteRegistrationAction.PasswordHintChange(
-                        it,
-                    ),
-                )
-            },
-            onCheckDataBreachesToggle = {
-                viewModel.trySendAction(
-                    CompleteRegistrationAction.CheckDataBreachesToggle(
                         it,
                     ),
                 )

@@ -9,6 +9,7 @@ import com.bitwarden.core.data.repository.model.DataState
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.data.manager.file.FileManager
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.data.repository.util.baseIconUrl
 import com.bitwarden.network.model.OrganizationType
 import com.bitwarden.ui.platform.base.BaseViewModelTest
@@ -16,17 +17,14 @@ import com.bitwarden.ui.platform.components.icon.model.IconData
 import com.bitwarden.ui.platform.components.snackbar.model.BitwardenSnackbarData
 import com.bitwarden.ui.platform.manager.snackbar.SnackbarRelayManager
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
-import com.bitwarden.ui.platform.resource.BitwardenPlurals
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.util.Text
-import com.bitwarden.ui.util.asPluralsText
 import com.bitwarden.ui.util.asText
 import com.bitwarden.ui.util.concat
 import com.bitwarden.vault.CipherView
 import com.bitwarden.vault.FolderView
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.OnboardingStatus
 import com.x8bit.bitwarden.data.auth.repository.AuthRepository
-import com.x8bit.bitwarden.data.auth.repository.model.BreachCountResult
 import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.auth.repository.model.createMockOrganization
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
@@ -386,7 +384,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         canRestore = false,
                         canAssignToCollections = true,
                         canEdit = true,
-                        baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                        baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                         isIconLoadingDisabled = false,
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
@@ -432,7 +430,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -480,7 +478,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         canRestore = false,
                         canAssignToCollections = true,
                         canEdit = true,
-                        baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                        baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                         isIconLoadingDisabled = false,
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
@@ -535,7 +533,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         canRestore = false,
                         canAssignToCollections = true,
                         canEdit = true,
-                        baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                        baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                         isIconLoadingDisabled = false,
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
@@ -583,7 +581,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         canRestore = false,
                         canAssignToCollections = true,
                         canEdit = true,
-                        baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                        baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                         isIconLoadingDisabled = false,
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
@@ -641,7 +639,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         canRestore = false,
                         canAssignToCollections = true,
                         canEdit = true,
-                        baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                        baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                         isIconLoadingDisabled = false,
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
@@ -704,7 +702,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         canRestore = false,
                         canAssignToCollections = true,
                         canEdit = true,
-                        baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                        baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                         isIconLoadingDisabled = false,
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
@@ -749,7 +747,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -787,7 +785,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         canRestore = false,
                         canAssignToCollections = true,
                         canEdit = true,
-                        baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                        baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                         isIconLoadingDisabled = false,
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
@@ -838,7 +836,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         canRestore = false,
                         canAssignToCollections = true,
                         canEdit = true,
-                        baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                        baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                         isIconLoadingDisabled = false,
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
@@ -887,7 +885,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         canRestore = false,
                         canAssignToCollections = true,
                         canEdit = true,
-                        baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                        baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                         isIconLoadingDisabled = false,
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
@@ -947,7 +945,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         canRestore = false,
                         canAssignToCollections = true,
                         canEdit = true,
-                        baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                        baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                         isIconLoadingDisabled = false,
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
@@ -1001,7 +999,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         canRestore = false,
                         canAssignToCollections = true,
                         canEdit = true,
-                        baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                        baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                         isIconLoadingDisabled = false,
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
@@ -1047,7 +1045,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         canRestore = false,
                         canAssignToCollections = true,
                         canEdit = true,
-                        baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                        baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                         isIconLoadingDisabled = false,
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
@@ -1098,7 +1096,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -1146,7 +1144,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -1199,7 +1197,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -1225,7 +1223,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         canRestore = false,
                         canAssignToCollections = true,
                         canEdit = true,
-                        baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                        baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                         isIconLoadingDisabled = false,
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
@@ -1268,7 +1266,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canAssignToCollections = true,
                     canEdit = true,
                     totpCodeItemData = null,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -1295,7 +1293,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canAssignToCollections = true,
                     canEdit = true,
                     totpCodeItemData = null,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -1351,7 +1349,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -1391,7 +1389,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canAssignToCollections = true,
                     canEdit = true,
                     totpCodeItemData = null,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -1418,7 +1416,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canAssignToCollections = true,
                     canEdit = true,
                     totpCodeItemData = null,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -1459,7 +1457,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canAssignToCollections = true,
                     canEdit = true,
                     totpCodeItemData = null,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -1495,7 +1493,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canAssignToCollections = true,
                     canEdit = true,
                     totpCodeItemData = null,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -1517,7 +1515,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canAssignToCollections = true,
                     canEdit = true,
                     totpCodeItemData = null,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -1557,7 +1555,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canAssignToCollections = true,
                     canEdit = true,
                     totpCodeItemData = null,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -1607,7 +1605,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         canAssignToCollections = true,
                         canEdit = true,
                         totpCodeItemData = null,
-                        baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                        baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                         isIconLoadingDisabled = false,
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
@@ -1680,7 +1678,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         canAssignToCollections = true,
                         canEdit = true,
                         totpCodeItemData = null,
-                        baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                        baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                         isIconLoadingDisabled = false,
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
@@ -1855,7 +1853,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -1894,82 +1892,6 @@ class VaultItemViewModelTest : BaseViewModelTest() {
         }
 
         @Test
-        fun `on CheckForBreachClick should process a password`() = runTest {
-            every {
-                mockCipherView.toViewState(
-                    previousState = null,
-                    isPremiumUser = true,
-                    canDelete = true,
-                    canRestore = false,
-                    canAssignToCollections = true,
-                    canEdit = true,
-                    totpCodeItemData = createTotpCodeData(),
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
-                    isIconLoadingDisabled = false,
-                    relatedLocations = persistentListOf(),
-                    hasOrganizations = true,
-                    isInAppUpgradeAvailable = false,
-                    isDesktopAutoTypeEnabled = false,
-                )
-            } returns DEFAULT_VIEW_STATE
-            mutableVaultItemFlow.value = DataState.Loaded(data = mockCipherView)
-            mutableAuthCodeItemFlow.value = DataState.Loaded(data = createVerificationCodeItem())
-            mutableCollectionsStateFlow.value = DataState.Loaded(emptyList())
-            mutableFoldersStateFlow.value = DataState.Loaded(emptyList())
-
-            val loginState = DEFAULT_STATE.copy(viewState = DEFAULT_VIEW_STATE)
-            val breachCount = 5
-            coEvery {
-                authRepo.getPasswordBreachCount(password = DEFAULT_LOGIN_PASSWORD)
-            } returns BreachCountResult.Success(breachCount = breachCount)
-
-            viewModel.stateFlow.test {
-                assertEquals(loginState, awaitItem())
-                viewModel.trySendAction(VaultItemAction.ItemType.Login.CheckForBreachClick)
-                assertEquals(
-                    loginState.copy(
-                        dialog = VaultItemState.DialogState.Loading(
-                            message = BitwardenString.loading.asText(),
-                        ),
-                    ),
-                    awaitItem(),
-                )
-                assertEquals(
-                    loginState.copy(
-                        dialog = VaultItemState.DialogState.Generic(
-                            message = BitwardenPlurals.password_exposed.asPluralsText(
-                                quantity = breachCount,
-                                args = arrayOf(breachCount),
-                            ),
-                        ),
-                    ),
-                    awaitItem(),
-                )
-            }
-
-            verify(exactly = 1) {
-                mockCipherView.toViewState(
-                    previousState = null,
-                    isPremiumUser = true,
-                    canDelete = true,
-                    canRestore = false,
-                    canAssignToCollections = true,
-                    canEdit = true,
-                    totpCodeItemData = createTotpCodeData(),
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
-                    isIconLoadingDisabled = false,
-                    relatedLocations = persistentListOf(),
-                    hasOrganizations = true,
-                    isInAppUpgradeAvailable = false,
-                    isDesktopAutoTypeEnabled = false,
-                )
-            }
-            coVerify(exactly = 1) {
-                authRepo.getPasswordBreachCount(password = DEFAULT_LOGIN_PASSWORD)
-            }
-        }
-
-        @Test
         fun `on CopyPasswordClick should call setText on the ClipboardManager`() = runTest {
             every {
                 mockCipherView.toViewState(
@@ -1980,7 +1902,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canAssignToCollections = true,
                     canEdit = true,
                     totpCodeItemData = createTotpCodeData(),
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -2009,7 +1931,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canAssignToCollections = true,
                     canEdit = true,
                     totpCodeItemData = createTotpCodeData(),
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -2068,7 +1990,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canAssignToCollections = true,
                     canEdit = true,
                     totpCodeItemData = createTotpCodeData(),
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -2097,7 +2019,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -2142,7 +2064,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -2172,7 +2094,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -2195,7 +2117,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -2234,7 +2156,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -2285,7 +2207,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -2315,7 +2237,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -2338,7 +2260,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         canRestore = false,
                         canAssignToCollections = true,
                         canEdit = true,
-                        baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                        baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                         isIconLoadingDisabled = false,
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
@@ -2369,7 +2291,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                         canRestore = false,
                         canAssignToCollections = true,
                         canEdit = true,
-                        baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                        baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                         isIconLoadingDisabled = false,
                         relatedLocations = persistentListOf(),
                         hasOrganizations = true,
@@ -2390,7 +2312,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -2418,7 +2340,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -2440,7 +2362,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -2471,7 +2393,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -2506,7 +2428,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -2542,7 +2464,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -2578,7 +2500,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -2599,7 +2521,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -2633,7 +2555,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -2677,7 +2599,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -2818,7 +2740,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -3100,7 +3022,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -3137,7 +3059,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -3317,7 +3239,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -3354,7 +3276,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -3590,7 +3512,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -3644,7 +3566,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(
                         VaultItemLocation.Organization("mockOrganizationName"),
@@ -3711,7 +3633,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(
                         VaultItemLocation.Organization("mockOrganizationName"),
@@ -3735,7 +3657,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(
                         VaultItemLocation.Organization("mockOrganizationName"),
@@ -3809,7 +3731,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(
                         VaultItemLocation.Organization("mockOrganizationName"),
@@ -3833,7 +3755,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(
                         VaultItemLocation.Organization("mockOrganizationName"),
@@ -3907,7 +3829,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(
                         VaultItemLocation.Organization("mockOrganizationName"),
@@ -3973,7 +3895,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = true,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(
                         VaultItemLocation.Organization("mockOrganizationName"),
@@ -4050,7 +3972,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -4098,7 +4020,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -4141,7 +4063,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
                     canRestore = false,
                     canAssignToCollections = true,
                     canEdit = true,
-                    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                     isIconLoadingDisabled = false,
                     relatedLocations = persistentListOf(),
                     hasOrganizations = true,
@@ -4257,7 +4179,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
             cipherType = VaultItemCipherType.LOGIN,
             viewState = VaultItemState.ViewState.Loading,
             dialog = null,
-            baseIconUrl = Environment.Prod.Us.baseIconUrl,
+            baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
             isIconLoadingDisabled = false,
             hasPremium = true,
         )
@@ -4267,7 +4189,7 @@ class VaultItemViewModelTest : BaseViewModelTest() {
             name = "Bit",
             email = "bitwarden@gmail.com",
             avatarColorHex = "#ff00ff",
-            environment = Environment.Prod.Us,
+            environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
             isPremium = true,
             isPremiumFromSelf = true,
             isLoggedIn = true,

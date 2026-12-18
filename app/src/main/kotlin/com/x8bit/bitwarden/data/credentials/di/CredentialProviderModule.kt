@@ -4,7 +4,6 @@ import android.content.Context
 import android.os.Build
 import androidx.annotation.RequiresApi
 import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
-import com.bitwarden.network.service.DigitalAssetLinkService
 import com.bitwarden.sdk.Fido2CredentialStore
 import com.x8bit.bitwarden.data.auth.repository.AuthRepository
 import com.x8bit.bitwarden.data.credentials.builder.CredentialEntryBuilder
@@ -93,12 +92,10 @@ object CredentialProviderModule {
     @Singleton
     fun provideOriginManager(
         assetManager: AssetManager,
-        digitalAssetLinkService: DigitalAssetLinkService,
         privilegedAppRepository: PrivilegedAppRepository,
     ): OriginManager =
         OriginManagerImpl(
             assetManager = assetManager,
-            digitalAssetLinkService = digitalAssetLinkService,
             privilegedAppRepository = privilegedAppRepository,
         )
 

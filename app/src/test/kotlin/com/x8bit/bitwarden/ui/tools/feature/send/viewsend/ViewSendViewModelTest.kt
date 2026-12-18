@@ -6,6 +6,7 @@ import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.core.data.repository.model.DataState
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.network.model.SendTypeJson
 import com.bitwarden.send.SendView
 import com.bitwarden.ui.platform.base.BaseViewModelTest
@@ -59,7 +60,7 @@ class ViewSendViewModelTest : BaseViewModelTest() {
         every { getSendStateFlow(sendId = any()) } returns mutableSendStateFlow
     }
     private val environmentRepository = mockk<EnvironmentRepository> {
-        every { environment } returns Environment.Prod.Us
+        every { environment } returns Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com"))
     }
     private val mutableEffectiveSendPolicyFlow = MutableStateFlow(DEFAULT_EFFECTIVE_SEND_POLICY)
     private val policyManager = mockk<PolicyManager> {

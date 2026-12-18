@@ -1,5 +1,6 @@
 package com.x8bit.bitwarden.data.auth.repository.model
 
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.data.repository.model.Environment
 import com.bitwarden.ui.platform.base.util.toHexColorRepresentation
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.OnboardingStatus
@@ -117,7 +118,7 @@ data class UserState(
             name = null,
             email = "",
             avatarColorHex = "".toHexColorRepresentation(),
-            environment = Environment.Prod.Us,
+            environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "")),
             isPremium = false,
             isPremiumFromSelf = false,
             isLoggedIn = false,

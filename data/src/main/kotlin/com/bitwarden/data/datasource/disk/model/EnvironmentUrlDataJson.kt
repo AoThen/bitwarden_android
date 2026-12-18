@@ -82,53 +82,5 @@ data class EnvironmentUrlDataJson(
          * The base URL used for the Game Warden FedRAMP staging environments.
          */
         private const val GAME_WARDEN_FED_RAMP_STAGING_BASE_URL: String = "gw.stg.bitwarden.pw"
-
-        /**
-         * Default [EnvironmentUrlDataJson] for the US region.
-         */
-        val DEFAULT_US: EnvironmentUrlDataJson =
-            EnvironmentUrlDataJson(base = "https://vault.bitwarden.com")
-
-        /**
-         * Default [EnvironmentUrlDataJson] for the US region as written to disk by the legacy
-         * Xamarin app.
-         */
-        val DEFAULT_LEGACY_US: EnvironmentUrlDataJson = EnvironmentUrlDataJson(
-            base = "https://vault.bitwarden.com",
-            keyUri = null,
-            api = "https://api.bitwarden.com",
-            identity = "https://identity.bitwarden.com",
-            icon = "https://icons.bitwarden.net",
-            notifications = "https://notifications.bitwarden.com",
-            webVault = "https://vault.bitwarden.com",
-            events = "https://events.bitwarden.com",
-        )
-
-        /**
-         * Default [EnvironmentUrlDataJson] for the EU region.
-         */
-        val DEFAULT_EU: EnvironmentUrlDataJson =
-            EnvironmentUrlDataJson(base = "https://vault.bitwarden.eu")
-
-        /**
-         * Default [EnvironmentUrlDataJson] for the EU region as written to disk by the legacy
-         * Xamarin app.
-         */
-        val DEFAULT_LEGACY_EU: EnvironmentUrlDataJson = EnvironmentUrlDataJson(
-            base = "https://vault.bitwarden.eu",
-            keyUri = null,
-            api = "https://api.bitwarden.eu",
-            identity = "https://identity.bitwarden.eu",
-            icon = "https://icons.bitwarden.eu",
-            notifications = "https://notifications.bitwarden.eu",
-            webVault = "https://vault.bitwarden.eu",
-            events = "https://events.bitwarden.eu",
-        )
-
-        /**
-         * Default [EnvironmentUrlDataJson] for the FedRAMP environment.
-         */
-        val DEFAULT_FED_RAMP: EnvironmentUrlDataJson =
-            EnvironmentUrlDataJson(base = "https://vault.bitwarden-gov.com")
     }
 }

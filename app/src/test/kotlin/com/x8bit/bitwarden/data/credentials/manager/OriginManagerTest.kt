@@ -3,10 +3,7 @@ package com.x8bit.bitwarden.data.credentials.manager
 import android.content.pm.Signature
 import android.util.Base64
 import androidx.credentials.provider.CallingAppInfo
-import com.bitwarden.core.data.util.asFailure
 import com.bitwarden.core.data.util.asSuccess
-import com.bitwarden.network.model.DigitalAssetLinkCheckResponseJson
-import com.bitwarden.network.service.DigitalAssetLinkService
 import com.x8bit.bitwarden.data.credentials.model.ValidateOriginResult
 import com.x8bit.bitwarden.data.credentials.repository.PrivilegedAppRepository
 import com.x8bit.bitwarden.data.platform.manager.AssetManager
@@ -26,7 +23,6 @@ import java.security.MessageDigest
 class OriginManagerTest {
 
     private val mockAssetManager = mockk<AssetManager>()
-    private val mockDigitalAssetLinkService = mockk<DigitalAssetLinkService>()
     private val mockPrivilegedAppInfo = mockk<CallingAppInfo> {
         every { isOriginPopulated() } returns true
         every { packageName } returns DEFAULT_PACKAGE_NAME
@@ -48,7 +44,6 @@ class OriginManagerTest {
 
     private val originManager = OriginManagerImpl(
         assetManager = mockAssetManager,
-        digitalAssetLinkService = mockDigitalAssetLinkService,
         privilegedAppRepository = mockPrivilegedAppRepository,
     )
 
@@ -173,80 +168,23 @@ class OriginManagerTest {
             )
         }
 
-    @Suppress("MaxLineLength")
     @Test
-    fun `validateOrigin should return Success when calling app is NonPrivileged and has a valid asset link entry`() =
+    fun `validateOrigin should return AssetLinkNotFound when calling app is NonPrivileged`() =
         runTest {
-            coEvery {
-                mockDigitalAssetLinkService.checkDigitalAssetLinksRelations(
-                    sourceWebSite = "https://$DEFAULT_RELYING_PARTY_ID",
-                    targetPackageName = DEFAULT_PACKAGE_NAME,
-                    targetCertificateFingerprint = DEFAULT_CERT_FINGERPRINT,
-                    relations = listOf("delegate_permission/common.handle_all_urls"),
-                )
-            } returns DEFAULT_ASSET_LINKS_CHECK_RESPONSE.asSuccess()
-
             val result = originManager.validateOrigin(
                 relyingPartyId = DEFAULT_RELYING_PARTY_ID,
                 callingAppInfo = mockNonPrivilegedAppInfo,
             )
 
             assertEquals(
-                ValidateOriginResult.Success(null),
-                result,
-            )
-        }
-
-    @Suppress("MaxLineLength")
-    @Test
-    fun `validateOrigin should return PasskeysNotSupportedForApp when calling app is NonPrivileged but signature does not match asset link entry`() =
-        runTest {
-            coEvery {
-                mockDigitalAssetLinkService.checkDigitalAssetLinksRelations(
-                    sourceWebSite = "https://$DEFAULT_RELYING_PARTY_ID",
-                    targetPackageName = DEFAULT_PACKAGE_NAME,
-                    targetCertificateFingerprint = DEFAULT_CERT_FINGERPRINT,
-                    relations = listOf("delegate_permission/common.handle_all_urls"),
-                )
-            } returns DEFAULT_ASSET_LINKS_CHECK_RESPONSE
-                .copy(linked = false)
-                .asSuccess()
-
-            assertEquals(
-                ValidateOriginResult.Error.PasskeyNotSupportedForApp,
-                originManager.validateOrigin(
-                    relyingPartyId = DEFAULT_RELYING_PARTY_ID,
-                    callingAppInfo = mockNonPrivilegedAppInfo,
-                ),
-            )
-        }
-
-    @Suppress("MaxLineLength")
-    @Test
-    fun `validateOrigin should return AssetLinkNotFound when calling app is NonPrivileged and asset link does not exist`() =
-        runTest {
-            coEvery {
-                mockDigitalAssetLinkService.checkDigitalAssetLinksRelations(
-                    sourceWebSite = "https://$DEFAULT_RELYING_PARTY_ID",
-                    targetPackageName = DEFAULT_PACKAGE_NAME,
-                    targetCertificateFingerprint = DEFAULT_CERT_FINGERPRINT,
-                    relations = listOf("delegate_permission/common.handle_all_urls"),
-                )
-            } returns RuntimeException().asFailure()
-
-            assertEquals(
                 ValidateOriginResult.Error.AssetLinkNotFound,
-                originManager.validateOrigin(
-                    relyingPartyId = DEFAULT_RELYING_PARTY_ID,
-                    callingAppInfo = mockNonPrivilegedAppInfo,
-                ),
+                result,
             )
         }
 }
 
 private const val DEFAULT_PACKAGE_NAME = "com.x8bit.bitwarden"
 private const val DEFAULT_APP_SIGNATURE = "0987654321ABCDEF"
-private const val DEFAULT_CERT_FINGERPRINT = "30:39:38:37:36:35:34:33:32:31:41:42:43:44:45:46"
 private const val DEFAULT_ORIGIN = "bitwarden.com"
 private const val DEFAULT_RELYING_PARTY_ID = "www.bitwarden.com"
 private const val GOOGLE_ALLOW_LIST_FILENAME = "fido2_privileged_google.json"
@@ -292,12 +230,6 @@ private const val FAIL_ALLOW_LIST = """
         ]
       }
     }
-  ]
+   ]
 }
 """
-private val DEFAULT_ASSET_LINKS_CHECK_RESPONSE =
-    DigitalAssetLinkCheckResponseJson(
-        linked = true,
-        maxAge = "30s",
-        debugString = null,
-    )

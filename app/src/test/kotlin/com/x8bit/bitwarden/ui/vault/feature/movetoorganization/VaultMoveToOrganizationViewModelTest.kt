@@ -6,6 +6,7 @@ import com.bitwarden.collections.CollectionView
 import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.core.data.repository.model.DataState
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.ui.platform.base.BaseViewModelTest
 import com.bitwarden.ui.platform.components.snackbar.model.BitwardenSnackbarData
 import com.bitwarden.ui.platform.manager.snackbar.SnackbarRelayManager
@@ -581,7 +582,7 @@ private val DEFAULT_USER_STATE = UserState(
             name = "Active User",
             email = "active@bitwarden.com",
             avatarColorHex = "#aa00aa",
-            environment = Environment.Prod.Us,
+            environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
             isPremium = true,
             isPremiumFromSelf = true,
             isLoggedIn = true,

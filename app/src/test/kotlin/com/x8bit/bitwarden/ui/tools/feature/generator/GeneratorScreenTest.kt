@@ -1129,7 +1129,7 @@ class GeneratorScreenTest : BitwardenComposeTest() {
             .UsernameType
             .ForwardedEmailAlias
             .ServiceTypeOption
-            .ADDY_IO
+            .DUCK_DUCK_GO
 
         // Opens the menu
         composeTestRule
@@ -1139,7 +1139,7 @@ class GeneratorScreenTest : BitwardenComposeTest() {
 
         // Choose the option from the menu
         composeTestRule
-            .onAllNodesWithText(text = "addy.io")
+            .onAllNodesWithText(text = "DuckDuckGo")
             .onLast()
             .assert(hasAnyAncestor(isDialog()))
             .performClick()
@@ -1159,133 +1159,6 @@ class GeneratorScreenTest : BitwardenComposeTest() {
     }
 
     //endregion Forwarded Email Alias Tests
-
-    //region Addy.Io Service Type Tests
-
-    @Suppress("MaxLineLength")
-    @Test
-    fun `in Username_ForwardedEmailAlias_AddyIo state, updating access token text input should send AccessTokenTextChange action`() {
-        updateState(
-            DEFAULT_STATE.copy(
-                selectedType = GeneratorState.MainType.Username(
-                    GeneratorState.MainType.Username.UsernameType.ForwardedEmailAlias(
-                        selectedServiceType = GeneratorState
-                            .MainType
-                            .Username
-                            .UsernameType
-                            .ForwardedEmailAlias
-                            .ServiceType
-                            .AddyIo(),
-                    ),
-                ),
-            ),
-        )
-
-        val newAccessToken = "accessToken"
-
-        composeTestRule
-            .onNodeWithText("API access token (required)")
-            .performScrollTo()
-            .performTextInput(newAccessToken)
-
-        verify {
-            viewModel.trySendAction(
-                GeneratorAction
-                    .MainType
-                    .Username
-                    .UsernameType
-                    .ForwardedEmailAlias
-                    .AddyIo
-                    .AccessTokenTextChange(
-                        accessToken = newAccessToken,
-                    ),
-            )
-        }
-    }
-
-    @Suppress("MaxLineLength")
-    @Test
-    fun `in Username_ForwardedEmailAlias_AddyIo state, updating domain name text input should send DomainTextChange action`() {
-        updateState(
-            DEFAULT_STATE.copy(
-                selectedType = GeneratorState.MainType.Username(
-                    GeneratorState.MainType.Username.UsernameType.ForwardedEmailAlias(
-                        selectedServiceType = GeneratorState
-                            .MainType
-                            .Username
-                            .UsernameType
-                            .ForwardedEmailAlias
-                            .ServiceType
-                            .AddyIo(),
-                    ),
-                ),
-            ),
-        )
-
-        val newDomainName = "domainName"
-
-        composeTestRule
-            .onNodeWithText("Domain name (required)")
-            .performScrollTo()
-            .performTextInput(newDomainName)
-
-        verify {
-            viewModel.trySendAction(
-                GeneratorAction
-                    .MainType
-                    .Username
-                    .UsernameType
-                    .ForwardedEmailAlias
-                    .AddyIo
-                    .DomainTextChange(
-                        domain = newDomainName,
-                    ),
-            )
-        }
-    }
-
-    @Suppress("MaxLineLength")
-    @Test
-    fun `in Username_ForwardedEmailAlias_AddyIo state, updating self host server url text input should send SelfHostServerUrlChange action`() {
-        updateState(
-            DEFAULT_STATE.copy(
-                selectedType = GeneratorState.MainType.Username(
-                    GeneratorState.MainType.Username.UsernameType.ForwardedEmailAlias(
-                        selectedServiceType = GeneratorState
-                            .MainType
-                            .Username
-                            .UsernameType
-                            .ForwardedEmailAlias
-                            .ServiceType
-                            .AddyIo(),
-                    ),
-                ),
-            ),
-        )
-
-        val newServerUrl = "https://addyio.local"
-
-        composeTestRule
-            .onNodeWithText("Self-host server URL")
-            .performScrollTo()
-            .performTextInput(newServerUrl)
-
-        verify {
-            viewModel.trySendAction(
-                GeneratorAction
-                    .MainType
-                    .Username
-                    .UsernameType
-                    .ForwardedEmailAlias
-                    .AddyIo
-                    .SelfHostServerUrlChange(
-                        url = newServerUrl,
-                    ),
-            )
-        }
-    }
-
-    //endregion Addy.Io Service Type Tests
 
     //region DuckDuckGo Service Type Tests
 
@@ -1409,84 +1282,6 @@ class GeneratorScreenTest : BitwardenComposeTest() {
     }
 
     //endregion FirefoxRelay Service Type Tests
-
-    //region SimpleLogin Service Type Tests
-
-    @Suppress("MaxLineLength")
-    @Test
-    fun `in Username_ForwardedEmailAlias_SimpleLogin state, updating api key text input should send ApiKeyTextChange action`() {
-        updateState(
-            DEFAULT_STATE.copy(
-                selectedType = GeneratorState.MainType.Username(
-                    GeneratorState.MainType.Username.UsernameType.ForwardedEmailAlias(
-                        selectedServiceType = GeneratorState
-                            .MainType
-                            .Username
-                            .UsernameType
-                            .ForwardedEmailAlias
-                            .ServiceType
-                            .SimpleLogin(),
-                    ),
-                ),
-            ),
-        )
-
-        val newApiKey = "apiKey"
-
-        composeTestRule
-            .onNodeWithText("API key (required)")
-            .performScrollTo()
-            .performTextInput(newApiKey)
-
-        verify {
-            viewModel.trySendAction(
-                GeneratorAction.MainType.Username.UsernameType.ForwardedEmailAlias.SimpleLogin.ApiKeyTextChange(
-                    apiKey = newApiKey,
-                ),
-            )
-        }
-    }
-
-    @Suppress("MaxLineLength")
-    @Test
-    fun `in Username_ForwardedEmailAlias_SimpleLogin state, updating self host server url text input should send SelfHostServerUrlChange action`() {
-        updateState(
-            DEFAULT_STATE.copy(
-                selectedType = GeneratorState.MainType.Username(
-                    GeneratorState.MainType.Username.UsernameType.ForwardedEmailAlias(
-                        selectedServiceType = GeneratorState
-                            .MainType
-                            .Username
-                            .UsernameType
-                            .ForwardedEmailAlias
-                            .ServiceType
-                            .SimpleLogin(),
-                    ),
-                ),
-            ),
-        )
-
-        val newSelfHostServerUrl = "https://simplelogin.local"
-
-        composeTestRule
-            .onNodeWithText("Self-host server URL")
-            .performScrollTo()
-            .performTextInput(newSelfHostServerUrl)
-
-        verify {
-            viewModel.trySendAction(
-                GeneratorAction
-                    .MainType
-                    .Username
-                    .UsernameType
-                    .ForwardedEmailAlias
-                    .SimpleLogin
-                    .SelfHostServerUrlChange(url = newSelfHostServerUrl),
-            )
-        }
-    }
-
-    //endregion SimpleLogin Service Type Tests
 
     //region ForwardEmail Service Type Tests
 

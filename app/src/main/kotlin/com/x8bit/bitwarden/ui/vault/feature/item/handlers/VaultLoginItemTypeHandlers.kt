@@ -9,7 +9,6 @@ import com.x8bit.bitwarden.ui.vault.feature.item.VaultItemViewModel
  */
 @Suppress("LongParameterList")
 data class VaultLoginItemTypeHandlers(
-    val onCheckForBreachClick: () -> Unit,
     val onCopyPasswordClick: () -> Unit,
     val onCopyTotpCodeClick: () -> Unit,
     val onAuthenticatorHelpToolTipClick: () -> Unit,
@@ -28,9 +27,6 @@ data class VaultLoginItemTypeHandlers(
             viewModel: VaultItemViewModel,
         ): VaultLoginItemTypeHandlers =
             VaultLoginItemTypeHandlers(
-                onCheckForBreachClick = {
-                    viewModel.trySendAction(VaultItemAction.ItemType.Login.CheckForBreachClick)
-                },
                 onCopyPasswordClick = {
                     viewModel.trySendAction(VaultItemAction.ItemType.Login.CopyPasswordClick)
                 },

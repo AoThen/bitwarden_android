@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.core.net.toUri
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.ui.platform.components.snackbar.model.BitwardenSnackbarData
 import com.bitwarden.ui.platform.manager.IntentManager
 import com.bitwarden.ui.util.asText
@@ -205,11 +206,11 @@ class StartRegistrationScreenTest : BitwardenComposeTest() {
 
     @Test
     fun `when environment selected in dialog should send EnvironmentTypeSelect action`() {
-        val selectedEnvironment = Environment.Prod.Eu
+        val selectedEnvironment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.eu.com"))
 
         // Clicking to open dialog
         composeTestRule
-            .onNodeWithText(Environment.Prod.Us.label)
+            .onNodeWithText(Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).label)
             .performScrollTo()
             .performClick()
 

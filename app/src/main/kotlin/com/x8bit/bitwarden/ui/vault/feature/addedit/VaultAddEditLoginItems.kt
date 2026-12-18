@@ -297,18 +297,7 @@ private fun CoachMarkScope<AddEditItemCoachMark>.PasswordRow(
             showPasswordTestTag = "ViewPasswordButton",
             passwordFieldTestTag = "LoginPasswordEntry",
             supportingContentPadding = PaddingValues(),
-            supportingContent = {
-                BitwardenClickableText(
-                    label = stringResource(id = BitwardenString.check_password_for_data_breaches),
-                    style = BitwardenTheme.typography.labelMedium,
-                    onClick = loginItemTypeHandlers.onPasswordCheckerClick,
-                    innerPadding = PaddingValues(all = 16.dp),
-                    shape = BitwardenTheme.shapes.contentBottom,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag(tag = "CheckPasswordButton"),
-                )
-            },
+            supportingContent = null,
             cardStyle = CardStyle.Bottom,
             modifier = modifier,
         ) {

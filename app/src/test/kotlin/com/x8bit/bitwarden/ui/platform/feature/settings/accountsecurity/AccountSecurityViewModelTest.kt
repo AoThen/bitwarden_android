@@ -7,6 +7,7 @@ import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.core.util.isBuildVersionAtLeast
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.network.model.OrganizationType
 import com.bitwarden.policies.Policy
 import com.bitwarden.policies.PolicyType
@@ -332,7 +333,7 @@ class AccountSecurityViewModelTest : BaseViewModelTest() {
     @Test
     fun `on ChangeMasterPasswordClick should emit NavigateToChangeMasterPassword with correct URL based on US and EU environments`() =
         runTest {
-            fakeEnvironmentRepository.environment = Environment.Prod.Us
+            fakeEnvironmentRepository.environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com"))
             val viewModel = createViewModel()
             viewModel.eventFlow.test {
 
@@ -344,7 +345,7 @@ class AccountSecurityViewModelTest : BaseViewModelTest() {
                     awaitItem(),
                 )
 
-                fakeEnvironmentRepository.environment = Environment.Prod.Eu
+                fakeEnvironmentRepository.environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.eu.com"))
 
                 viewModel.trySendAction(AccountSecurityAction.ChangeMasterPasswordClick)
                 assertEquals(
@@ -450,7 +451,7 @@ class AccountSecurityViewModelTest : BaseViewModelTest() {
     @Test
     fun `on TwoStepLoginClick should emit NavigateToTwoStepLogin with correct URL based on US and EU environments`() =
         runTest {
-            fakeEnvironmentRepository.environment = Environment.Prod.Us
+            fakeEnvironmentRepository.environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com"))
             val viewModel = createViewModel()
             viewModel.eventFlow.test {
 
@@ -462,7 +463,7 @@ class AccountSecurityViewModelTest : BaseViewModelTest() {
                     awaitItem(),
                 )
 
-                fakeEnvironmentRepository.environment = Environment.Prod.Eu
+                fakeEnvironmentRepository.environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.eu.com"))
 
                 viewModel.trySendAction(AccountSecurityAction.TwoStepLoginClick)
                 assertEquals(
@@ -939,7 +940,7 @@ private val DEFAULT_USER_STATE = UserState(
             name = "Active User",
             email = "active@bitwarden.com",
             avatarColorHex = "#aa00aa",
-            environment = Environment.Prod.Us,
+            environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
             isPremium = true,
             isPremiumFromSelf = true,
             isLoggedIn = true,

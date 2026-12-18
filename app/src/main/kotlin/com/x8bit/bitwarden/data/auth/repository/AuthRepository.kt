@@ -8,7 +8,6 @@ import com.x8bit.bitwarden.data.auth.manager.KdfManager
 import com.x8bit.bitwarden.data.auth.manager.OrganizationManager
 import com.x8bit.bitwarden.data.auth.manager.UserStateManager
 import com.x8bit.bitwarden.data.auth.manager.onboarding.OnboardingManager
-import com.x8bit.bitwarden.data.auth.repository.model.BreachCountResult
 import com.x8bit.bitwarden.data.auth.repository.model.DeleteAccountResult
 import com.x8bit.bitwarden.data.auth.repository.model.EmailTokenResult
 import com.x8bit.bitwarden.data.auth.repository.model.GetDevicesResult
@@ -261,7 +260,6 @@ interface AuthRepository :
         masterPassword: String,
         masterPasswordHint: String?,
         emailVerificationToken: String,
-        shouldCheckDataBreaches: Boolean,
         isMasterPasswordStrong: Boolean,
     ): RegisterResult
 
@@ -346,11 +344,6 @@ interface AuthRepository :
      * Get a [Boolean] indicating whether this is a known device.
      */
     suspend fun getIsKnownDevice(emailAddress: String): KnownDeviceResult
-
-    /**
-     * Attempts to get the number of times the given [password] has been breached.
-     */
-    suspend fun getPasswordBreachCount(password: String): BreachCountResult
 
     /**
      * Validates the master password for the current logged-in user.

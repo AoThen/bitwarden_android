@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.ui.platform.base.BaseViewModelTest
 import com.bitwarden.ui.platform.components.account.model.AccountSummary
 import com.bitwarden.ui.platform.resource.BitwardenString
@@ -246,7 +247,7 @@ class VaultUnlockViewModelTest : BaseViewModelTest() {
                         name = "Other User",
                         email = "active+test@bitwarden.com",
                         avatarColorHex = "#00aaaa",
-                        environment = Environment.Prod.Us,
+                        environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
                         isPremium = true,
                         isPremiumFromSelf = true,
                         isLoggedIn = true,
@@ -289,7 +290,7 @@ class VaultUnlockViewModelTest : BaseViewModelTest() {
                         name = "Other User",
                         email = "active+test@bitwarden.com",
                         avatarColorHex = "#00aaaa",
-                        environment = Environment.Prod.Us,
+                        environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
                         isPremium = true,
                         isPremiumFromSelf = true,
                         isLoggedIn = true,
@@ -1589,7 +1590,7 @@ private val DEFAULT_STATE: VaultUnlockState = VaultUnlockState(
     hideInput = false,
     initials = "AU",
     dialog = null,
-    environmentUrl = Environment.Prod.Us.label,
+    environmentUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).label,
     input = "",
     isBiometricsValid = true,
     isBiometricEnabled = false,
@@ -1612,7 +1613,7 @@ private val DEFAULT_ACCOUNT = UserState.Account(
     userId = USER_ID,
     name = "Active User",
     email = "active@bitwarden.com",
-    environment = Environment.Prod.Us,
+    environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
     avatarColorHex = "#aa00aa",
     isPremium = true,
     isPremiumFromSelf = true,

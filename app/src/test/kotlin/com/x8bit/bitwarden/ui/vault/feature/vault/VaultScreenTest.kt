@@ -25,6 +25,7 @@ import androidx.core.net.toUri
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.core.data.util.advanceTimeByAndRunCurrent
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.data.repository.util.baseIconUrl
 import com.bitwarden.ui.platform.components.account.model.AccountSummary
 import com.bitwarden.ui.platform.components.snackbar.model.BitwardenSnackbarData
@@ -3220,7 +3221,7 @@ private val DEFAULT_STATE: VaultState = VaultState(
     viewState = VaultState.ViewState.Loading,
     isPremium = false,
     isPullToRefreshSettingEnabled = false,
-    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
     isIconLoadingDisabled = false,
     hasMasterPassword = true,
     isRefreshing = false,

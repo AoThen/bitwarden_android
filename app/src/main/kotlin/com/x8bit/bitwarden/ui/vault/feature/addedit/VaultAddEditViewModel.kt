@@ -29,7 +29,6 @@ import com.bitwarden.vault.CipherView
 import com.bitwarden.vault.DecryptCipherListResult
 import com.bitwarden.vault.FolderView
 import com.x8bit.bitwarden.data.auth.repository.AuthRepository
-import com.x8bit.bitwarden.data.auth.repository.model.BreachCountResult
 import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.auth.repository.model.ValidatePasswordResult
 import com.x8bit.bitwarden.data.auth.repository.model.ValidatePinResult
@@ -1194,10 +1193,6 @@ class VaultAddEditViewModel @AssistedInject constructor(
                 handleLoginOpenUsernameGeneratorClick()
             }
 
-            is VaultAddEditAction.ItemType.LoginType.PasswordCheckerClick -> {
-                handleLoginPasswordCheckerClick()
-            }
-
             is VaultAddEditAction.ItemType.LoginType.OpenPasswordGeneratorClick -> {
                 handleLoginOpenPasswordGeneratorClick()
             }
@@ -1333,23 +1328,6 @@ class VaultAddEditViewModel @AssistedInject constructor(
                 ),
             ),
         )
-    }
-
-    private fun handleLoginPasswordCheckerClick() {
-        onLoginType { loginType ->
-            mutableStateFlow.update {
-                it.copy(
-                    dialog = VaultAddEditState.DialogState.Loading(
-                        BitwardenString.loading.asText(),
-                    ),
-                )
-            }
-
-            viewModelScope.launch {
-                val result = authRepository.getPasswordBreachCount(password = loginType.password)
-                sendAction(VaultAddEditAction.Internal.PasswordBreachReceive(result))
-            }
-        }
     }
 
     private fun handleLoginOpenPasswordGeneratorClick() {
@@ -1964,10 +1942,6 @@ class VaultAddEditViewModel @AssistedInject constructor(
                 handleGeneratorResultReceive(action)
             }
 
-            is VaultAddEditAction.Internal.PasswordBreachReceive -> {
-                handlePasswordBreachReceive(action)
-            }
-
             is VaultAddEditAction.Internal.Fido2RegisterCredentialResultReceive -> {
                 handleFido2RegisterCredentialResultReceive(action)
             }
@@ -2471,35 +2445,6 @@ class VaultAddEditViewModel @AssistedInject constructor(
                 }
             }
         }
-    }
-
-    private fun handlePasswordBreachReceive(
-        action: VaultAddEditAction.Internal.PasswordBreachReceive,
-    ) {
-        showDialog(
-            dialogState = when (val result = action.result) {
-                is BreachCountResult.Error -> {
-                    VaultAddEditState.DialogState.Generic(
-                        message = BitwardenString.generic_error_message.asText(),
-                        error = result.error,
-                    )
-                }
-
-                is BreachCountResult.Success -> {
-                    VaultAddEditState.DialogState.Generic(
-                        message = if (result.breachCount > 0) {
-                            BitwardenPlurals.password_exposed
-                                .asPluralsText(
-                                    quantity = result.breachCount,
-                                    args = arrayOf(result.breachCount),
-                                )
-                        } else {
-                            BitwardenString.password_safe.asText()
-                        },
-                    )
-                }
-            },
-        )
     }
 
     private fun handleFido2RegisterCredentialResultReceive(
@@ -4016,11 +3961,6 @@ sealed class VaultAddEditAction {
             data object OpenUsernameGeneratorClick : LoginType()
 
             /**
-             * Represents the action to check the password's strength or integrity.
-             */
-            data object PasswordCheckerClick : LoginType()
-
-            /**
              * Represents the action to open the password generator.
              */
             data object OpenPasswordGeneratorClick : LoginType()
@@ -4494,11 +4434,6 @@ sealed class VaultAddEditAction {
      * Models actions that the [VaultAddEditViewModel] itself might send.
      */
     sealed class Internal : VaultAddEditAction() {
-
-        /**
-         * Indicates that the password breach results have been received.
-         */
-        data class PasswordBreachReceive(val result: BreachCountResult) : Internal()
 
         /**
          * Indicates that the vault totp code result has been received.

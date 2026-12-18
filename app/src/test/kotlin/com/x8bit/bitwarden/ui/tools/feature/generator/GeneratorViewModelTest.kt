@@ -5,6 +5,7 @@ import app.cash.turbine.test
 import app.cash.turbine.turbineScope
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.generators.PassphraseGeneratorRequest
 import com.bitwarden.generators.PasswordGeneratorRequest
 import com.bitwarden.policies.Policy
@@ -69,9 +70,6 @@ class GeneratorViewModelTest : BaseViewModelTest() {
     private val forwardedEmailAliasSavedStateHandle =
         createSavedStateHandleWithState(initialForwardedEmailAliasState)
 
-    private val initialAddyIoState = createAddyIoState()
-    private val addyIoSavedStateHandle = createSavedStateHandleWithState(initialAddyIoState)
-
     private val initialDuckDuckGoState = createDuckDuckGoState()
     private val duckDuckGoSavedStateHandle = createSavedStateHandleWithState(initialDuckDuckGoState)
 
@@ -80,9 +78,6 @@ class GeneratorViewModelTest : BaseViewModelTest() {
 
     private val initialFirefoxRelay = createFirefoxRelayState()
     private val firefoxRelaySavedStateHandle = createSavedStateHandleWithState(initialFirefoxRelay)
-
-    private val initialSimpleLogin = createSimpleLoginState()
-    private val simpleLoginSavedStateHandle = createSavedStateHandleWithState(initialSimpleLogin)
 
     private val initialCatchAllEmailState = createCatchAllEmailState()
     private val catchAllEmailSavedStateHandle =
@@ -1707,10 +1702,6 @@ class GeneratorViewModelTest : BaseViewModelTest() {
         private fun createMockForwardedEmailAliasGeneratorState(
             serviceTypeOption: ServiceTypeOption,
         ): ServiceType = when (serviceTypeOption) {
-            ServiceTypeOption.ADDY_IO -> {
-                ServiceType.AddyIo()
-            }
-
             ServiceTypeOption.DUCK_DUCK_GO -> {
                 ServiceType.DuckDuckGo()
             }
@@ -1726,124 +1717,6 @@ class GeneratorViewModelTest : BaseViewModelTest() {
             ServiceTypeOption.FORWARD_EMAIL -> {
                 ServiceType.ForwardEmail()
             }
-
-            ServiceTypeOption.SIMPLE_LOGIN -> {
-                ServiceType.SimpleLogin()
-            }
-        }
-    }
-
-    @Nested
-    inner class AddyIoActions {
-        private val defaultAddyIoState = createAddyIoState()
-        private lateinit var viewModel: GeneratorViewModel
-
-        @BeforeEach
-        fun setup() {
-            viewModel = createViewModel(addyIoSavedStateHandle)
-        }
-
-        @Test
-        fun `AccessTokenTextChange should update access token text correctly`() = runTest {
-            val newAccessToken = "newAccessToken"
-            val action = GeneratorAction
-                .MainType
-                .Username
-                .UsernameType
-                .ForwardedEmailAlias
-                .AddyIo
-                .AccessTokenTextChange(
-                    accessToken = newAccessToken,
-                )
-
-            fakeGeneratorRepository.setMockGenerateForwardedServiceResult(
-                GeneratedForwardedServiceUsernameResult.Success(
-                    generatedEmailAddress = "defaultAddyIo",
-                ),
-            )
-
-            viewModel.trySendAction(action)
-
-            val expectedState = defaultAddyIoState.copy(
-                generatedText = "-",
-                selectedType = GeneratorState.MainType.Username(
-                    GeneratorState.MainType.Username.UsernameType.ForwardedEmailAlias(
-                        selectedServiceType = ServiceType
-                            .AddyIo(apiAccessToken = newAccessToken),
-                    ),
-                ),
-            )
-            assertEquals(expectedState, viewModel.stateFlow.value)
-        }
-
-        @Test
-        fun `DomainTextChange should update the domain text correctly`() = runTest {
-            val newDomainName = "newDomain"
-            val action = GeneratorAction
-                .MainType
-                .Username
-                .UsernameType
-                .ForwardedEmailAlias
-                .AddyIo
-                .DomainTextChange(
-                    domain = newDomainName,
-                )
-
-            fakeGeneratorRepository.setMockGenerateForwardedServiceResult(
-                GeneratedForwardedServiceUsernameResult.Success(
-                    generatedEmailAddress = "defaultAddyIo",
-                ),
-            )
-
-            viewModel.trySendAction(action)
-
-            val expectedState = defaultAddyIoState.copy(
-                generatedText = "-",
-                selectedType = GeneratorState.MainType.Username(
-                    GeneratorState.MainType.Username.UsernameType.ForwardedEmailAlias(
-                        selectedServiceType = ServiceType
-                            .AddyIo(domainName = newDomainName),
-                    ),
-                ),
-            )
-
-            assertEquals(expectedState, viewModel.stateFlow.value)
-        }
-
-        @Test
-        fun `ServerUrlTextChange should update the server text correctly`() = runTest {
-            val newSelfHostServerUrl = "https://selfhost.alias"
-            val action = GeneratorAction
-                .MainType
-                .Username
-                .UsernameType
-                .ForwardedEmailAlias
-                .AddyIo
-                .SelfHostServerUrlChange(
-                    url = newSelfHostServerUrl,
-                )
-
-            fakeGeneratorRepository.setMockGenerateForwardedServiceResult(
-                GeneratedForwardedServiceUsernameResult.Success(
-                    generatedEmailAddress = "defaultAddyIo",
-                ),
-            )
-
-            viewModel.trySendAction(action)
-
-            val expectedState = defaultAddyIoState.copy(
-                generatedText = "-",
-                selectedType = GeneratorState.MainType.Username(
-                    GeneratorState.MainType.Username.UsernameType.ForwardedEmailAlias(
-                        selectedServiceType = ServiceType
-                            .AddyIo(
-                                selfHostServerUrl = newSelfHostServerUrl,
-                            ),
-                    ),
-                ),
-            )
-
-            assertEquals(expectedState, viewModel.stateFlow.value)
         }
     }
 
@@ -2060,89 +1933,6 @@ class GeneratorViewModelTest : BaseViewModelTest() {
                         selectedServiceType = ServiceType
                             .ForwardEmail(
                                 domainName = newDomainName,
-                            ),
-                    ),
-                ),
-            )
-
-            assertEquals(expectedState, viewModel.stateFlow.value)
-        }
-    }
-
-    @Nested
-    inner class SimpleLoginActions {
-        private val defaultSimpleLoginState = createSimpleLoginState()
-        private lateinit var viewModel: GeneratorViewModel
-
-        @BeforeEach
-        fun setup() {
-            viewModel = createViewModel(simpleLoginSavedStateHandle)
-        }
-
-        @Test
-        fun `ApiKeyTextChange should update api key text correctly`() = runTest {
-            val newApiKey = "newApiKey"
-            val action = GeneratorAction
-                .MainType
-                .Username
-                .UsernameType
-                .ForwardedEmailAlias
-                .SimpleLogin
-                .ApiKeyTextChange(
-                    apiKey = newApiKey,
-                )
-
-            fakeGeneratorRepository.setMockGenerateForwardedServiceResult(
-                GeneratedForwardedServiceUsernameResult.Success(
-                    generatedEmailAddress = "defaultSimpleLogin",
-                ),
-            )
-
-            viewModel.trySendAction(action)
-
-            val expectedState = defaultSimpleLoginState.copy(
-                generatedText = "-",
-                selectedType = GeneratorState.MainType.Username(
-                    GeneratorState.MainType.Username.UsernameType.ForwardedEmailAlias(
-                        selectedServiceType = ServiceType
-                            .SimpleLogin(
-                                apiKey = newApiKey,
-                            ),
-                    ),
-                ),
-            )
-
-            assertEquals(expectedState, viewModel.stateFlow.value)
-        }
-
-        @Test
-        fun `SelfHostServerUrlChange should update self host server url correctly`() = runTest {
-            val newSelfHostServerUrl = "https://newSelfHostServerUrl"
-            val action = GeneratorAction
-                .MainType
-                .Username
-                .UsernameType
-                .ForwardedEmailAlias
-                .SimpleLogin
-                .SelfHostServerUrlChange(
-                    url = newSelfHostServerUrl,
-                )
-
-            fakeGeneratorRepository.setMockGenerateForwardedServiceResult(
-                GeneratedForwardedServiceUsernameResult.Success(
-                    generatedEmailAddress = "defaultSimpleLogin",
-                ),
-            )
-
-            viewModel.trySendAction(action)
-
-            val expectedState = defaultSimpleLoginState.copy(
-                generatedText = "-",
-                selectedType = GeneratorState.MainType.Username(
-                    GeneratorState.MainType.Username.UsernameType.ForwardedEmailAlias(
-                        selectedServiceType = ServiceType
-                            .SimpleLogin(
-                                selfHostServerUrl = newSelfHostServerUrl,
                             ),
                     ),
                 ),
@@ -2552,21 +2342,6 @@ class GeneratorViewModelTest : BaseViewModelTest() {
             shouldShowCoachMarkTour = true,
         )
 
-    private fun createAddyIoState(
-        generatedText: String = "defaultAddyIo",
-    ): GeneratorState =
-        GeneratorState(
-            generatedText = generatedText,
-            selectedType = GeneratorState.MainType.Username(
-                GeneratorState.MainType.Username.UsernameType.ForwardedEmailAlias(
-                    selectedServiceType = ServiceType
-                        .AddyIo(),
-                ),
-            ),
-            currentEmailAddress = "currentEmail",
-            shouldShowCoachMarkTour = true,
-        )
-
     private fun createDuckDuckGoState(
         generatedText: String = "defaultDuckDuckGo",
     ): GeneratorState =
@@ -2621,21 +2396,6 @@ class GeneratorViewModelTest : BaseViewModelTest() {
                 GeneratorState.MainType.Username.UsernameType.ForwardedEmailAlias(
                     selectedServiceType = ServiceType
                         .ForwardEmail(),
-                ),
-            ),
-            currentEmailAddress = "currentEmail",
-            shouldShowCoachMarkTour = true,
-        )
-
-    private fun createSimpleLoginState(
-        generatedText: String = "defaultSimpleLogin",
-    ): GeneratorState =
-        GeneratorState(
-            generatedText = generatedText,
-            selectedType = GeneratorState.MainType.Username(
-                GeneratorState.MainType.Username.UsernameType.ForwardedEmailAlias(
-                    selectedServiceType = ServiceType
-                        .SimpleLogin(),
                 ),
             ),
             currentEmailAddress = "currentEmail",
@@ -2726,7 +2486,7 @@ private val DEFAULT_USER_STATE = UserState(
             userId = "activeUserId",
             name = "Active User",
             email = "currentEmail",
-            environment = Environment.Prod.Us,
+            environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
             avatarColorHex = "#aa00aa",
             isPremium = true,
             isPremiumFromSelf = true,

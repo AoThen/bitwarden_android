@@ -53,7 +53,6 @@ class EnvironmentViewModel @Inject constructor(
 ) : BaseViewModel<EnvironmentState, EnvironmentEvent, EnvironmentAction>(
     initialState = savedStateHandle[KEY_STATE] ?: run {
         val environmentUrlData = when (val environment = environmentRepository.environment) {
-            is Environment.Prod -> EnvironmentUrlDataJson(base = "")
             is Environment.SelfHosted -> environment.environmentUrlData
         }
         val keyUri = environmentUrlData.keyUri?.toUri()

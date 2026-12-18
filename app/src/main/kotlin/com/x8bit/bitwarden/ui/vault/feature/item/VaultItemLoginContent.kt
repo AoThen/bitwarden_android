@@ -115,7 +115,6 @@ fun VaultItemLoginContent(
                 PasswordField(
                     passwordData = passwordData,
                     onShowPasswordClick = vaultLoginItemTypeHandlers.onShowPasswordClick,
-                    onCheckForBreachClick = vaultLoginItemTypeHandlers.onCheckForBreachClick,
                     onCopyPasswordClick = vaultLoginItemTypeHandlers.onCopyPasswordClick,
                     cardStyle = loginItemState
                         .username
@@ -214,7 +213,6 @@ private fun Fido2CredentialField(
 private fun PasswordField(
     passwordData: VaultItemState.ViewState.Content.ItemType.Login.PasswordData,
     onShowPasswordClick: (Boolean) -> Unit,
-    onCheckForBreachClick: () -> Unit,
     onCopyPasswordClick: () -> Unit,
     cardStyle: CardStyle,
     modifier: Modifier = Modifier,
@@ -237,18 +235,7 @@ private fun PasswordField(
                 )
             },
             supportingContentPadding = PaddingValues(),
-            supportingContent = {
-                BitwardenClickableText(
-                    label = stringResource(id = BitwardenString.check_password_for_data_breaches),
-                    style = BitwardenTheme.typography.labelMedium,
-                    onClick = onCheckForBreachClick,
-                    innerPadding = PaddingValues(all = 16.dp),
-                    shape = BitwardenTheme.shapes.contentBottom,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag(tag = "LoginCheckPasswordButton"),
-                )
-            },
+            supportingContent = null,
             showPasswordTestTag = "LoginViewPasswordButton",
             passwordFieldTestTag = "LoginPasswordEntry",
             cardStyle = cardStyle,

@@ -1,8 +1,6 @@
 package com.x8bit.bitwarden.data.credentials.manager
 
 import androidx.credentials.provider.CallingAppInfo
-import com.bitwarden.network.service.DigitalAssetLinkService
-import com.bitwarden.ui.platform.base.util.prefixHttpsIfNecessary
 import com.x8bit.bitwarden.data.credentials.model.ValidateOriginResult
 import com.x8bit.bitwarden.data.credentials.repository.PrivilegedAppRepository
 import com.x8bit.bitwarden.data.platform.manager.AssetManager
@@ -12,14 +10,12 @@ import timber.log.Timber
 
 private const val GOOGLE_ALLOW_LIST_FILE_NAME = "fido2_privileged_google.json"
 private const val COMMUNITY_ALLOW_LIST_FILE_NAME = "fido2_privileged_community.json"
-private const val DELEGATE_PERMISSION_HANDLE_ALL_URLS = "delegate_permission/common.handle_all_urls"
 
 /**
  * Primary implementation of [OriginManager].
  */
 class OriginManagerImpl(
     private val assetManager: AssetManager,
-    private val digitalAssetLinkService: DigitalAssetLinkService,
     private val privilegedAppRepository: PrivilegedAppRepository,
 ) : OriginManager {
 
@@ -30,37 +26,10 @@ class OriginManagerImpl(
         return if (callingAppInfo.isOriginPopulated()) {
             validatePrivilegedAppOrigin(relyingPartyId, callingAppInfo)
         } else {
-            validateCallingApplicationAssetLinks(relyingPartyId, callingAppInfo)
+            // Asset-link validation against the external Digital Asset Links service has been
+            // removed. Only apps validated against a local privileged allow-list are supported.
+            ValidateOriginResult.Error.AssetLinkNotFound
         }
-    }
-
-    private suspend fun validateCallingApplicationAssetLinks(
-        relyingPartyId: String,
-        callingAppInfo: CallingAppInfo,
-    ): ValidateOriginResult {
-        return digitalAssetLinkService
-            .checkDigitalAssetLinksRelations(
-                sourceWebSite = relyingPartyId.prefixHttpsIfNecessary(),
-                targetPackageName = callingAppInfo.packageName,
-                targetCertificateFingerprint = callingAppInfo
-                    .getSignatureFingerprintAsHexString()
-                    .orEmpty(),
-                relations = listOf(DELEGATE_PERMISSION_HANDLE_ALL_URLS),
-            )
-            .fold(
-                onSuccess = {
-                    Timber.d("Digital asset link validation result: linked = ${it.linked}")
-                    if (it.linked) {
-                        ValidateOriginResult.Success(null)
-                    } else {
-                        ValidateOriginResult.Error.PasskeyNotSupportedForApp
-                    }
-                },
-                onFailure = {
-                    Timber.e("Failed to validate origin for calling app")
-                    ValidateOriginResult.Error.AssetLinkNotFound
-                },
-            )
     }
 
     private suspend fun validatePrivilegedAppOrigin(

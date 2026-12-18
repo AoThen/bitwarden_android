@@ -1,6 +1,7 @@
 package com.x8bit.bitwarden.ui.vault.feature.movetoorganization.util
 
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.OnboardingStatus
@@ -92,7 +93,7 @@ private fun createMockUserState(hasOrganizations: Boolean = true): UserState =
                 name = "Active User",
                 email = "active@bitwarden.com",
                 avatarColorHex = "#aa00aa",
-                environment = Environment.Prod.Us,
+                environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
                 isPremium = true,
                 isPremiumFromSelf = true,
                 isLoggedIn = true,

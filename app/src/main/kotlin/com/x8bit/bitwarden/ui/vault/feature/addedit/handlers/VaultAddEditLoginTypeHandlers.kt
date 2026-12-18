@@ -14,8 +14,6 @@ import com.x8bit.bitwarden.ui.vault.feature.addedit.model.UriItem
  * @property onUriValueChange Handles the action when the URI value is changed.
  * @property onOpenUsernameGeneratorClick Handles the action when the username generator
  * button is clicked.
- * @property onPasswordCheckerClick Handles the action when the password checker
- * button is clicked.
  * @property onOpenPasswordGeneratorClick Handles the action when the password generator
  * button is clicked.
  * @property onSetupTotpClick Handles the action when the setup TOTP button is clicked.
@@ -36,7 +34,6 @@ data class VaultAddEditLoginTypeHandlers(
     val onRemoveUriClick: (UriItem) -> Unit,
     val onUriValueChange: (UriItem) -> Unit,
     val onOpenUsernameGeneratorClick: () -> Unit,
-    val onPasswordCheckerClick: () -> Unit,
     val onOpenPasswordGeneratorClick: () -> Unit,
     val onSetupTotpClick: (Boolean) -> Unit,
     val onCopyTotpKeyClick: (String) -> Unit,
@@ -81,11 +78,6 @@ data class VaultAddEditLoginTypeHandlers(
                 onOpenUsernameGeneratorClick = {
                     viewModel.trySendAction(
                         VaultAddEditAction.ItemType.LoginType.OpenUsernameGeneratorClick,
-                    )
-                },
-                onPasswordCheckerClick = {
-                    viewModel.trySendAction(
-                        VaultAddEditAction.ItemType.LoginType.PasswordCheckerClick,
                     )
                 },
                 onOpenPasswordGeneratorClick = {

@@ -1,6 +1,7 @@
 package com.x8bit.bitwarden.data.platform.manager.provider
 
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.x8bit.bitwarden.data.platform.datasource.disk.FakeEnvironmentDiskSource
 import com.x8bit.bitwarden.data.platform.provider.BaseUrlsProviderImpl
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -16,9 +17,9 @@ class BaseUrlsProviderTest {
 
     @Test
     fun `getBaseApiUrl should return correct api URL when preAuthEnvironmentUrlData is set`() {
-        fakeEnvironmentDiskSource.preAuthEnvironmentUrlData = Environment.Prod.Eu.environmentUrlData
+        fakeEnvironmentDiskSource.preAuthEnvironmentUrlData = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.eu.com")).environmentUrlData
         assertEquals(
-            "https://api.bitwarden.eu",
+            "https://example.eu.com/api",
             baseUrlsManager.getBaseApiUrl(),
         )
     }
@@ -27,16 +28,16 @@ class BaseUrlsProviderTest {
     fun `getBaseApiUrl should return default value when preAuthEnvironmentUrlData is null`() {
         fakeEnvironmentDiskSource.preAuthEnvironmentUrlData = null
         assertEquals(
-            "https://api.bitwarden.com",
+            "https://self-hosted.invalid",
             baseUrlsManager.getBaseApiUrl(),
         )
     }
 
     @Test
     fun `getBaseIdentityUrl should return correct api URL when preAuthEnvironmentUrlData is set`() {
-        fakeEnvironmentDiskSource.preAuthEnvironmentUrlData = Environment.Prod.Eu.environmentUrlData
+        fakeEnvironmentDiskSource.preAuthEnvironmentUrlData = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.eu.com")).environmentUrlData
         assertEquals(
-            "https://identity.bitwarden.eu",
+            "https://example.eu.com/identity",
             baseUrlsManager.getBaseIdentityUrl(),
         )
     }
@@ -45,16 +46,16 @@ class BaseUrlsProviderTest {
     fun `getBaseIdentityUrl should return default value when preAuthEnvironmentUrlData is null`() {
         fakeEnvironmentDiskSource.preAuthEnvironmentUrlData = null
         assertEquals(
-            "https://identity.bitwarden.com",
+            "https://self-hosted.invalid",
             baseUrlsManager.getBaseIdentityUrl(),
         )
     }
 
     @Test
     fun `getBaseEventsUrl should return correct api URL when preAuthEnvironmentUrlData is set`() {
-        fakeEnvironmentDiskSource.preAuthEnvironmentUrlData = Environment.Prod.Eu.environmentUrlData
+        fakeEnvironmentDiskSource.preAuthEnvironmentUrlData = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.eu.com")).environmentUrlData
         assertEquals(
-            "https://events.bitwarden.eu",
+            "https://example.eu.com/events",
             baseUrlsManager.getBaseEventsUrl(),
         )
     }
@@ -63,7 +64,7 @@ class BaseUrlsProviderTest {
     fun `getBaseEventsUrl should return default value when preAuthEnvironmentUrlData is null`() {
         fakeEnvironmentDiskSource.preAuthEnvironmentUrlData = null
         assertEquals(
-            "https://events.bitwarden.com",
+            "https://self-hosted.invalid",
             baseUrlsManager.getBaseEventsUrl(),
         )
     }

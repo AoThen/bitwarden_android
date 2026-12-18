@@ -36,12 +36,10 @@ import com.x8bit.bitwarden.data.tools.generator.repository.model.PasscodeGenerat
 import com.x8bit.bitwarden.data.tools.generator.repository.model.UsernameGenerationOptions
 import com.x8bit.bitwarden.ui.tools.feature.generator.GeneratorState.MainType.Username.UsernameType.CatchAllEmail
 import com.x8bit.bitwarden.ui.tools.feature.generator.GeneratorState.MainType.Username.UsernameType.ForwardedEmailAlias
-import com.x8bit.bitwarden.ui.tools.feature.generator.GeneratorState.MainType.Username.UsernameType.ForwardedEmailAlias.ServiceType.AddyIo
 import com.x8bit.bitwarden.ui.tools.feature.generator.GeneratorState.MainType.Username.UsernameType.ForwardedEmailAlias.ServiceType.DuckDuckGo
 import com.x8bit.bitwarden.ui.tools.feature.generator.GeneratorState.MainType.Username.UsernameType.ForwardedEmailAlias.ServiceType.FastMail
 import com.x8bit.bitwarden.ui.tools.feature.generator.GeneratorState.MainType.Username.UsernameType.ForwardedEmailAlias.ServiceType.FirefoxRelay
 import com.x8bit.bitwarden.ui.tools.feature.generator.GeneratorState.MainType.Username.UsernameType.ForwardedEmailAlias.ServiceType.ForwardEmail
-import com.x8bit.bitwarden.ui.tools.feature.generator.GeneratorState.MainType.Username.UsernameType.ForwardedEmailAlias.ServiceType.SimpleLogin
 import com.x8bit.bitwarden.ui.tools.feature.generator.GeneratorState.MainType.Username.UsernameType.PlusAddressedEmail
 import com.x8bit.bitwarden.ui.tools.feature.generator.GeneratorState.MainType.Username.UsernameType.RandomWord
 import com.x8bit.bitwarden.ui.tools.feature.generator.model.GeneratorMode
@@ -232,10 +230,6 @@ class GeneratorViewModel @AssistedInject constructor(
                 handleServiceTypeOptionSelect(action)
             }
 
-            is GeneratorAction.MainType.Username.UsernameType.ForwardedEmailAlias.AddyIo -> {
-                handleAddyIoSpecificAction(action)
-            }
-
             is GeneratorAction.MainType.Username.UsernameType.ForwardedEmailAlias.DuckDuckGo.ApiKeyTextChange -> {
                 handleDuckDuckGoTextInputChange(action)
             }
@@ -246,10 +240,6 @@ class GeneratorViewModel @AssistedInject constructor(
 
             is GeneratorAction.MainType.Username.UsernameType.ForwardedEmailAlias.FirefoxRelay.AccessTokenTextChange -> {
                 handleFirefoxRelayTextInputChange(action)
-            }
-
-            is GeneratorAction.MainType.Username.UsernameType.ForwardedEmailAlias.SimpleLogin.ApiKeyTextChange -> {
-                handleSimpleLoginTextInputChange(action)
             }
 
             is GeneratorAction.MainType.Username.UsernameType.ForwardedEmailAlias.ForwardEmail -> {
@@ -266,10 +256,6 @@ class GeneratorViewModel @AssistedInject constructor(
 
             is GeneratorAction.MainType.Username.UsernameType.RandomWord -> {
                 handleRandomWordSpecificAction(action)
-            }
-
-            is GeneratorAction.MainType.Username.UsernameType.ForwardedEmailAlias.SimpleLogin.SelfHostServerUrlChange -> {
-                handleSimpleLoginSelfHostServerUrlChange(action)
             }
         }
     }
@@ -593,15 +579,6 @@ class GeneratorViewModel @AssistedInject constructor(
         val options =
             generatorRepository.getUsernameGenerationOptions() ?: generateUsernameDefaultOptions()
         val newOptions = when (forwardedEmailAlias.selectedServiceType) {
-            is AddyIo -> options.copy(
-                type = UsernameGenerationOptions.UsernameType.FORWARDED_EMAIL_ALIAS,
-                serviceType = UsernameGenerationOptions.ForwardedEmailServiceType.ANON_ADDY,
-                anonAddyApiAccessToken = forwardedEmailAlias.selectedServiceType.apiAccessToken,
-                anonAddyDomainName = forwardedEmailAlias.selectedServiceType.domainName,
-                anonAddySelfHostServerUrl =
-                    forwardedEmailAlias.selectedServiceType.selfHostServerUrl,
-            )
-
             is DuckDuckGo -> options.copy(
                 type = UsernameGenerationOptions.UsernameType.FORWARDED_EMAIL_ALIAS,
                 serviceType = UsernameGenerationOptions.ForwardedEmailServiceType.DUCK_DUCK_GO,
@@ -618,14 +595,6 @@ class GeneratorViewModel @AssistedInject constructor(
                 type = UsernameGenerationOptions.UsernameType.FORWARDED_EMAIL_ALIAS,
                 serviceType = UsernameGenerationOptions.ForwardedEmailServiceType.FIREFOX_RELAY,
                 firefoxRelayApiAccessToken = forwardedEmailAlias.selectedServiceType.apiAccessToken,
-            )
-
-            is SimpleLogin -> options.copy(
-                type = UsernameGenerationOptions.UsernameType.FORWARDED_EMAIL_ALIAS,
-                serviceType = UsernameGenerationOptions.ForwardedEmailServiceType.SIMPLE_LOGIN,
-                simpleLoginApiKey = forwardedEmailAlias.selectedServiceType.apiKey,
-                simpleLoginSelfHostServerUrl =
-                    forwardedEmailAlias.selectedServiceType.selfHostServerUrl,
             )
 
             is ForwardEmail -> options.copy(
@@ -678,9 +647,6 @@ class GeneratorViewModel @AssistedInject constructor(
             simpleLoginSelfHostServerUrl = "",
             duckDuckGoApiKey = "",
             fastMailApiKey = "",
-            anonAddyApiAccessToken = "",
-            anonAddyDomainName = "",
-            anonAddySelfHostServerUrl = "",
             forwardEmailApiAccessToken = "",
             forwardEmailDomainName = "",
             emailWebsite = "",
@@ -1169,16 +1135,6 @@ class GeneratorViewModel @AssistedInject constructor(
         val options = generatorRepository.getUsernameGenerationOptions()
             ?: generateUsernameDefaultOptions()
         when (action.serviceTypeOption) {
-            ForwardedEmailAlias.ServiceTypeOption.ADDY_IO -> updateForwardedEmailAliasType {
-                ForwardedEmailAlias(
-                    selectedServiceType = AddyIo(
-                        apiAccessToken = options.anonAddyApiAccessToken.orEmpty(),
-                        domainName = options.anonAddyDomainName.orEmpty(),
-                        selfHostServerUrl = options.anonAddySelfHostServerUrl.orEmpty(),
-                    ),
-                )
-            }
-
             ForwardedEmailAlias.ServiceTypeOption.DUCK_DUCK_GO -> updateForwardedEmailAliasType {
                 ForwardedEmailAlias(
                     selectedServiceType = DuckDuckGo(
@@ -1212,104 +1168,10 @@ class GeneratorViewModel @AssistedInject constructor(
                 )
             }
 
-            ForwardedEmailAlias.ServiceTypeOption.SIMPLE_LOGIN -> updateForwardedEmailAliasType {
-                ForwardedEmailAlias(
-                    selectedServiceType = SimpleLogin(
-                        apiKey = options.simpleLoginApiKey.orEmpty(),
-                    ),
-                )
-            }
         }
     }
 
     //endregion Forwarded Email Alias Specific Handlers
-
-    //region Addy.Io Service Specific Handlers
-
-    private fun handleAddyIoSpecificAction(
-        action: GeneratorAction.MainType.Username.UsernameType.ForwardedEmailAlias.AddyIo,
-    ) {
-        when (action) {
-            is GeneratorAction
-            .MainType
-            .Username
-            .UsernameType
-            .ForwardedEmailAlias
-            .AddyIo
-            .AccessTokenTextChange,
-                -> {
-                handleAddyIoAccessTokenTextChange(action)
-            }
-
-            is GeneratorAction
-            .MainType
-            .Username
-            .UsernameType
-            .ForwardedEmailAlias
-            .AddyIo
-            .DomainTextChange,
-                -> {
-                handleAddyIoDomainNameTextChange(action)
-            }
-
-            is GeneratorAction
-            .MainType
-            .Username
-            .UsernameType
-            .ForwardedEmailAlias
-            .AddyIo
-            .SelfHostServerUrlChange,
-                -> {
-                handleAddyIoSelfHostServerUrlChange(action)
-            }
-        }
-    }
-
-    private fun handleAddyIoAccessTokenTextChange(
-        action: GeneratorAction
-        .MainType
-        .Username
-        .UsernameType
-        .ForwardedEmailAlias
-        .AddyIo
-        .AccessTokenTextChange,
-    ) {
-        updateAddyIoServiceType { addyIoServiceType ->
-            val newAccessToken = action.accessToken
-            addyIoServiceType.copy(apiAccessToken = newAccessToken)
-        }
-    }
-
-    private fun handleAddyIoDomainNameTextChange(
-        action: GeneratorAction
-        .MainType
-        .Username
-        .UsernameType
-        .ForwardedEmailAlias
-        .AddyIo
-        .DomainTextChange,
-    ) {
-        updateAddyIoServiceType { addyIoServiceType ->
-            val newDomain = action.domain
-            addyIoServiceType.copy(domainName = newDomain)
-        }
-    }
-
-    private fun handleAddyIoSelfHostServerUrlChange(
-        action: GeneratorAction
-        .MainType
-        .Username
-        .UsernameType
-        .ForwardedEmailAlias
-        .AddyIo
-        .SelfHostServerUrlChange,
-    ) {
-        updateAddyIoServiceType { addyIoServiceType ->
-            addyIoServiceType.copy(selfHostServerUrl = action.url)
-        }
-    }
-
-    //endregion Addy.Io Service Specific Handlers
 
     //region DuckDuckGo Service Specific Handlers
 
@@ -1434,40 +1296,6 @@ class GeneratorViewModel @AssistedInject constructor(
     }
 
     //endregion ForwardEmail Email Specific Handlers
-
-    //region SimpleLogin Service Specific Handlers
-
-    private fun handleSimpleLoginTextInputChange(
-        action: GeneratorAction
-        .MainType
-        .Username
-        .UsernameType
-        .ForwardedEmailAlias
-        .SimpleLogin
-        .ApiKeyTextChange,
-    ) {
-        updateSimpleLoginServiceType { simpleLoginServiceType ->
-            val newApiKey = action.apiKey
-            simpleLoginServiceType.copy(apiKey = newApiKey)
-        }
-    }
-
-    private fun handleSimpleLoginSelfHostServerUrlChange(
-        action: GeneratorAction
-        .MainType
-        .Username
-        .UsernameType
-        .ForwardedEmailAlias
-        .SimpleLogin
-        .SelfHostServerUrlChange,
-    ) {
-        updateSimpleLoginServiceType { simpleLoginServiceType ->
-            val newServerUrl = action.url
-            simpleLoginServiceType.copy(selfHostServerUrl = newServerUrl)
-        }
-    }
-
-    //endregion SimpleLogin Service Specific Handlers
 
     //region Plus Addressed Email Specific Handlers
 
@@ -1757,30 +1585,6 @@ class GeneratorViewModel @AssistedInject constructor(
         }
     }
 
-    private inline fun updateAddyIoServiceType(
-        crossinline block: (AddyIo) -> AddyIo,
-    ) {
-        updateGeneratorMainTypeUsername { currentUsernameType ->
-            if (currentUsernameType.selectedType !is ForwardedEmailAlias) {
-                return@updateGeneratorMainTypeUsername currentUsernameType
-            }
-
-            val currentServiceType = (currentUsernameType.selectedType).selectedServiceType
-            if (currentServiceType !is AddyIo) {
-                return@updateGeneratorMainTypeUsername currentUsernameType
-            }
-
-            val updatedServiceType = block(currentServiceType)
-
-            currentUsernameType.copy(
-                selectedType = ForwardedEmailAlias(
-                    selectedServiceType = updatedServiceType,
-                    obfuscatedText = currentUsernameType.selectedType.obfuscatedText,
-                ),
-            )
-        }
-    }
-
     private inline fun updateDuckDuckGoServiceType(
         crossinline block: (DuckDuckGo) -> DuckDuckGo,
     ) {
@@ -1839,30 +1643,6 @@ class GeneratorViewModel @AssistedInject constructor(
 
             val currentServiceType = (currentUsernameType.selectedType).selectedServiceType
             if (currentServiceType !is FirefoxRelay) {
-                return@updateGeneratorMainTypeUsername currentUsernameType
-            }
-
-            val updatedServiceType = block(currentServiceType)
-
-            currentUsernameType.copy(
-                selectedType = ForwardedEmailAlias(
-                    selectedServiceType = updatedServiceType,
-                    obfuscatedText = currentUsernameType.selectedType.obfuscatedText,
-                ),
-            )
-        }
-    }
-
-    private inline fun updateSimpleLoginServiceType(
-        crossinline block: (SimpleLogin) -> SimpleLogin,
-    ) {
-        updateGeneratorMainTypeUsername { currentUsernameType ->
-            if (currentUsernameType.selectedType !is ForwardedEmailAlias) {
-                return@updateGeneratorMainTypeUsername currentUsernameType
-            }
-
-            val currentServiceType = (currentUsernameType.selectedType).selectedServiceType
-            if (currentServiceType !is SimpleLogin) {
                 return@updateGeneratorMainTypeUsername currentUsernameType
             }
 
@@ -2249,12 +2029,10 @@ data class GeneratorState(
                      * the label for each type.
                      */
                     enum class ServiceTypeOption(val labelRes: Int) {
-                        ADDY_IO(BitwardenString.addy_io),
                         DUCK_DUCK_GO(BitwardenString.duck_duck_go),
                         FAST_MAIL(BitwardenString.fastmail),
                         FIREFOX_RELAY(BitwardenString.firefox_relay),
                         FORWARD_EMAIL(BitwardenString.forward_email),
-                        SIMPLE_LOGIN(BitwardenString.simple_login),
                     }
 
                     /**
@@ -2270,28 +2048,6 @@ data class GeneratorState(
                          * its display string.
                          */
                         abstract val displayStringResId: Int?
-
-                        /**
-                         * Represents the Addy Io service type, with a configurable option for
-                         * service and api key.
-                         *
-                         * @property apiAccessToken The token used for generation.
-                         * @property domainName The domain name used for generation.
-                         */
-                        @Parcelize
-                        data class AddyIo(
-                            val apiAccessToken: String = "",
-                            val domainName: String = "",
-                            val selfHostServerUrl: String = "",
-                        ) : ServiceType(), Parcelable {
-                            override val displayStringResId: Int
-                                get() = ServiceTypeOption.ADDY_IO.labelRes
-
-                            @Suppress("UndocumentedPublicClass")
-                            companion object {
-                                const val DEFAULT_ADDY_IO_URL = "https://app.addy.io"
-                            }
-                        }
 
                         /**
                          * Represents the Duck Duck Go service type, with a configurable option for
@@ -2349,26 +2105,6 @@ data class GeneratorState(
                         ) : ServiceType(), Parcelable {
                             override val displayStringResId: Int
                                 get() = ServiceTypeOption.FORWARD_EMAIL.labelRes
-                        }
-
-                        /**
-                         * Represents the SimpleLogin service type, with a configurable option for
-                         * api key.
-                         *
-                         * @property apiKey The api key used for generation.
-                         */
-                        @Parcelize
-                        data class SimpleLogin(
-                            val apiKey: String = "",
-                            val selfHostServerUrl: String = "",
-                        ) : ServiceType(), Parcelable {
-                            override val displayStringResId: Int
-                                get() = ServiceTypeOption.SIMPLE_LOGIN.labelRes
-
-                            @Suppress("UndocumentedPublicClass")
-                            companion object {
-                                const val DEFAULT_SIMPLE_LOGIN_URL = "https://app.simplelogin.io"
-                            }
                         }
                     }
                 }
@@ -2628,33 +2364,6 @@ sealed class GeneratorAction {
                     ) : ForwardedEmailAlias()
 
                     /**
-                     * Represents actions specifically related to the AddyIo service.
-                     */
-                    sealed class AddyIo : ForwardedEmailAlias() {
-
-                        /**
-                         * Fired when the access token input text is changed.
-                         *
-                         * @property accessToken The new access token text.
-                         */
-                        data class AccessTokenTextChange(val accessToken: String) : AddyIo()
-
-                        /**
-                         * Fired when the domain text input is changed.
-                         *
-                         * @property domain The new domain text.
-                         */
-                        data class DomainTextChange(val domain: String) : AddyIo()
-
-                        /**
-                         * Fired when the self host server url input text is changed.
-                         *
-                         * @property url The new self host server url text.
-                         */
-                        data class SelfHostServerUrlChange(val url: String) : AddyIo()
-                    }
-
-                    /**
                      * Represents actions specifically related to the DuckDuckGo service.
                      */
                     sealed class DuckDuckGo : ForwardedEmailAlias() {
@@ -2711,26 +2420,6 @@ sealed class GeneratorAction {
                          * @property domainName The new domain name text.
                          */
                         data class DomainNameTextChange(val domainName: String) : ForwardEmail()
-                    }
-
-                    /**
-                     * Represents actions specifically related to the SimpleLogin service.
-                     */
-                    sealed class SimpleLogin : ForwardedEmailAlias() {
-
-                        /**
-                         * Fired when the api key input text is changed.
-                         *
-                         * @property apiKey The new api key text.
-                         */
-                        data class ApiKeyTextChange(val apiKey: String) : SimpleLogin()
-
-                        /**
-                         * Fired when the self host server url input text is changed.
-                         *
-                         * @property url The new self host server url text.
-                         */
-                        data class SelfHostServerUrlChange(val url: String) : SimpleLogin()
                     }
                 }
 

@@ -3,6 +3,7 @@ package com.x8bit.bitwarden.ui.vault.feature.leaveorganization
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.network.model.OrganizationType
 import com.bitwarden.ui.platform.base.BaseViewModelTest
 import com.bitwarden.ui.platform.components.snackbar.model.BitwardenSnackbarData
@@ -257,7 +258,7 @@ private val DEFAULT_USER_STATE = UserState(
             name = "Test User",
             email = "test@example.com",
             avatarColorHex = "#175DDC",
-            environment = Environment.Prod.Us,
+            environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
             isPremium = false,
             isPremiumFromSelf = false,
             isLoggedIn = true,

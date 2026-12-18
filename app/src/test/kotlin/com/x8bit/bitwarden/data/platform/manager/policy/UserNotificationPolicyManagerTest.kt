@@ -405,7 +405,7 @@ private fun createAccount(userId: String): AccountJson = AccountJson(
         creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
     ),
     settings = AccountJson.Settings(
-        environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+        environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
     ),
 )
 

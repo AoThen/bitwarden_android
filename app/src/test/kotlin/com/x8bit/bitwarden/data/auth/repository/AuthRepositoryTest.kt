@@ -71,7 +71,6 @@ import com.bitwarden.network.model.createMockAccountKeysJson
 import com.bitwarden.network.model.createMockAccountKeysJsonWithNullFields
 import com.bitwarden.network.service.AccountsService
 import com.bitwarden.network.service.DevicesService
-import com.bitwarden.network.service.HaveIBeenPwnedService
 import com.bitwarden.network.service.IdentityService
 import com.bitwarden.network.service.OrganizationService
 import com.bitwarden.ui.platform.resource.BitwardenString
@@ -96,7 +95,6 @@ import com.x8bit.bitwarden.data.auth.manager.model.AuthRequest
 import com.x8bit.bitwarden.data.auth.manager.model.MigrateExistingUserToKeyConnectorResult
 import com.x8bit.bitwarden.data.auth.manager.model.MigrateNewUserToKeyConnectorResult
 import com.x8bit.bitwarden.data.auth.manager.onboarding.OnboardingManager
-import com.x8bit.bitwarden.data.auth.repository.model.BreachCountResult
 import com.x8bit.bitwarden.data.auth.repository.model.DeleteAccountResult
 import com.x8bit.bitwarden.data.auth.repository.model.DeviceInfo
 import com.x8bit.bitwarden.data.auth.repository.model.EmailTokenResult
@@ -182,7 +180,6 @@ class AuthRepositoryTest {
     private val accountsService: AccountsService = mockk()
     private val devicesService: DevicesService = mockk()
     private val identityService: IdentityService = mockk()
-    private val haveIBeenPwnedService: HaveIBeenPwnedService = mockk()
     private val organizationService: OrganizationService = mockk()
     private val mutableVaultUnlockDataStateFlow = MutableStateFlow(VAULT_UNLOCK_DATA)
     private val mutableIsActiveUserUnlockingFlow = MutableStateFlow(false)
@@ -194,7 +191,7 @@ class AuthRepositoryTest {
     private val fakeAuthDiskSource = FakeAuthDiskSource()
     private val fakeSettingsDiskSource = FakeSettingsDiskSource()
     private val fakeEnvironmentRepository = FakeEnvironmentRepository().apply {
-        environment = Environment.Prod.Us
+        environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com"))
     }
     private val settingsRepository: SettingsRepository = mockk {
         every { setDefaultsIfNecessary(any()) } just runs
@@ -299,7 +296,6 @@ class AuthRepositoryTest {
         accountsService = accountsService,
         devicesService = devicesService,
         identityService = identityService,
-        haveIBeenPwnedService = haveIBeenPwnedService,
         organizationService = organizationService,
         authSdkSource = authSdkSource,
         vaultSdkSource = vaultSdkSource,
@@ -2026,7 +2022,7 @@ class AuthRepositoryTest {
             every {
                 GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS.toUserState(
                     previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns SINGLE_USER_STATE_1
@@ -2115,7 +2111,7 @@ class AuthRepositoryTest {
             every {
                 GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS.toUserState(
                     previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns SINGLE_USER_STATE_1
@@ -2172,7 +2168,7 @@ class AuthRepositoryTest {
             every {
                 GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS.toUserState(
                     previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns SINGLE_USER_STATE_1
@@ -2230,7 +2226,7 @@ class AuthRepositoryTest {
             every {
                 GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS.toUserState(
                     previousUserState = SINGLE_USER_STATE_2,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns MULTI_USER_STATE
@@ -2314,7 +2310,7 @@ class AuthRepositoryTest {
             every {
                 successResponse.toUserState(
                     previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = false,
                 )
             } returns weakPasswordUserState
@@ -2375,7 +2371,7 @@ class AuthRepositoryTest {
             every {
                 successResponse.toUserState(
                     previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns SINGLE_USER_STATE_1
@@ -2427,7 +2423,7 @@ class AuthRepositoryTest {
             every {
                 GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS.toUserState(
                     previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns SINGLE_USER_STATE_1
@@ -2466,7 +2462,7 @@ class AuthRepositoryTest {
             every {
                 successResponse.toUserState(
                     previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns SINGLE_USER_STATE_1
@@ -2530,7 +2526,7 @@ class AuthRepositoryTest {
             every {
                 successResponse.toUserState(
                     previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns SINGLE_USER_STATE_1
@@ -2613,7 +2609,7 @@ class AuthRepositoryTest {
             every {
                 GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS.toUserState(
                     previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns SINGLE_USER_STATE_1
@@ -2696,7 +2692,7 @@ class AuthRepositoryTest {
             every {
                 successResponse.toUserState(
                     previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns SINGLE_USER_STATE_1
@@ -2789,7 +2785,7 @@ class AuthRepositoryTest {
             every {
                 GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS.toUserState(
                     previousUserState = SINGLE_USER_STATE_2,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns MULTI_USER_STATE
@@ -2949,7 +2945,7 @@ class AuthRepositoryTest {
         every {
             successResponse.toUserState(
                 previousUserState = null,
-                environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                 passwordPassesPolicy = true,
             )
         } returns SINGLE_USER_STATE_1
@@ -3046,7 +3042,7 @@ class AuthRepositoryTest {
             every {
                 successResponse.toUserState(
                     previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns SINGLE_USER_STATE_1
@@ -3110,7 +3106,7 @@ class AuthRepositoryTest {
         every {
             GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS.toUserState(
                 previousUserState = null,
-                environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                 passwordPassesPolicy = true,
             )
         } returns SINGLE_USER_STATE_1
@@ -3314,7 +3310,7 @@ class AuthRepositoryTest {
             every {
                 GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS.toUserState(
                     previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns SINGLE_USER_STATE_1
@@ -3496,7 +3492,7 @@ class AuthRepositoryTest {
         every {
             successResponse.toUserState(
                 previousUserState = null,
-                environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                 passwordPassesPolicy = true,
             )
         } returns SINGLE_USER_STATE_1
@@ -3633,7 +3629,7 @@ class AuthRepositoryTest {
             every {
                 GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS.toUserState(
                     previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns SINGLE_USER_STATE_1
@@ -3700,7 +3696,7 @@ class AuthRepositoryTest {
             every {
                 successResponse.toUserState(
                     previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns SINGLE_USER_STATE_1
@@ -3779,7 +3775,7 @@ class AuthRepositoryTest {
             every {
                 successResponse.toUserState(
                     previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns SINGLE_USER_STATE_1
@@ -3867,7 +3863,7 @@ class AuthRepositoryTest {
             every {
                 successResponse.toUserState(
                     previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns SINGLE_USER_STATE_1
@@ -3962,7 +3958,7 @@ class AuthRepositoryTest {
             every {
                 successResponse.toUserState(
                     previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns SINGLE_USER_STATE_1
@@ -4056,7 +4052,7 @@ class AuthRepositoryTest {
             every {
                 successResponse.toUserState(
                     previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns SINGLE_USER_STATE_1
@@ -4172,7 +4168,7 @@ class AuthRepositoryTest {
             every {
                 successResponse.toUserState(
                     previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns SINGLE_USER_STATE_1
@@ -4269,7 +4265,7 @@ class AuthRepositoryTest {
             every {
                 successResponse.toUserState(
                     previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns SINGLE_USER_STATE_1
@@ -4326,7 +4322,7 @@ class AuthRepositoryTest {
             every {
                 successResponse.toUserState(
                     previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns SINGLE_USER_STATE_1
@@ -4418,7 +4414,7 @@ class AuthRepositoryTest {
             every {
                 GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS.toUserState(
                     previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns SINGLE_USER_STATE_1
@@ -4509,7 +4505,7 @@ class AuthRepositoryTest {
             every {
                 successResponse.toUserState(
                     previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns SINGLE_USER_STATE_1
@@ -4595,7 +4591,7 @@ class AuthRepositoryTest {
             every {
                 successResponse.toUserState(
                     previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns SINGLE_USER_STATE_1
@@ -4697,7 +4693,7 @@ class AuthRepositoryTest {
             every {
                 successResponse.toUserState(
                     previousUserState = null,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns SINGLE_USER_STATE_1
@@ -4772,7 +4768,7 @@ class AuthRepositoryTest {
             every {
                 GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS.toUserState(
                     previousUserState = SINGLE_USER_STATE_2,
-                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                     passwordPassesPolicy = true,
                 )
             } returns MULTI_USER_STATE
@@ -4928,7 +4924,7 @@ class AuthRepositoryTest {
         every {
             successResponse.toUserState(
                 previousUserState = null,
-                environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                 passwordPassesPolicy = true,
             )
         } returns SINGLE_USER_STATE_1
@@ -4975,7 +4971,7 @@ class AuthRepositoryTest {
         every {
             GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS.toUserState(
                 previousUserState = null,
-                environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                 passwordPassesPolicy = true,
             )
         } returns SINGLE_USER_STATE_1
@@ -5013,54 +5009,13 @@ class AuthRepositoryTest {
     }
 
     @Test
-    fun `register check data breaches found and strong password should return DataBreachFound`() =
+    fun `register with weak password should return WeakPassword`() =
         runTest {
-            coEvery {
-                haveIBeenPwnedService.hasPasswordBeenBreached(PASSWORD)
-            } returns true.asSuccess()
-
             val result = repository.register(
                 email = EMAIL,
                 masterPassword = PASSWORD,
                 masterPasswordHint = null,
                 emailVerificationToken = EMAIL_VERIFICATION_TOKEN,
-                shouldCheckDataBreaches = true,
-                isMasterPasswordStrong = true,
-            )
-            assertEquals(RegisterResult.DataBreachFound, result)
-        }
-
-    @Test
-    fun `register check data breaches and weak password should return DataBreachAndWeakPassword`() =
-        runTest {
-            coEvery {
-                haveIBeenPwnedService.hasPasswordBeenBreached(PASSWORD)
-            } returns true.asSuccess()
-
-            val result = repository.register(
-                email = EMAIL,
-                masterPassword = PASSWORD,
-                masterPasswordHint = null,
-                emailVerificationToken = EMAIL_VERIFICATION_TOKEN,
-                shouldCheckDataBreaches = true,
-                isMasterPasswordStrong = false,
-            )
-            assertEquals(RegisterResult.DataBreachAndWeakPassword, result)
-        }
-
-    @Test
-    fun `register check no data breaches found with weak password should return WeakPassword`() =
-        runTest {
-            coEvery {
-                haveIBeenPwnedService.hasPasswordBeenBreached(PASSWORD)
-            } returns false.asSuccess()
-
-            val result = repository.register(
-                email = EMAIL,
-                masterPassword = PASSWORD,
-                masterPasswordHint = null,
-                emailVerificationToken = EMAIL_VERIFICATION_TOKEN,
-                shouldCheckDataBreaches = true,
                 isMasterPasswordStrong = false,
             )
             assertEquals(RegisterResult.WeakPassword, result)
@@ -5083,7 +5038,6 @@ class AuthRepositoryTest {
             masterPassword = PASSWORD,
             masterPasswordHint = null,
             emailVerificationToken = EMAIL_VERIFICATION_TOKEN,
-            shouldCheckDataBreaches = false,
             isMasterPasswordStrong = true,
         )
 
@@ -5131,7 +5085,6 @@ class AuthRepositoryTest {
             masterPassword = PASSWORD,
             masterPasswordHint = null,
             emailVerificationToken = EMAIL_VERIFICATION_TOKEN,
-            shouldCheckDataBreaches = false,
             isMasterPasswordStrong = true,
         )
         assertEquals(RegisterResult.Success, result)
@@ -5155,7 +5108,6 @@ class AuthRepositoryTest {
             masterPassword = PASSWORD,
             masterPasswordHint = null,
             emailVerificationToken = EMAIL_VERIFICATION_TOKEN,
-            shouldCheckDataBreaches = false,
             isMasterPasswordStrong = true,
         )
 
@@ -5210,7 +5162,6 @@ class AuthRepositoryTest {
             masterPassword = PASSWORD,
             masterPasswordHint = null,
             emailVerificationToken = EMAIL_VERIFICATION_TOKEN,
-            shouldCheckDataBreaches = false,
             isMasterPasswordStrong = true,
         )
 
@@ -6746,7 +6697,7 @@ class AuthRepositoryTest {
     fun `switchAccount when the given userId is the same as the current activeUserId should reset any pending account additions`() {
         val originalUserId = USER_ID_1
         fakeAuthDiskSource.userState = SINGLE_USER_STATE_1
-        fakeEnvironmentRepository.environment = Environment.Prod.Eu
+        fakeEnvironmentRepository.environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.eu.com"))
         repository.hasPendingAccountAddition = true
 
         assertEquals(
@@ -6754,7 +6705,7 @@ class AuthRepositoryTest {
             repository.switchAccount(userId = originalUserId),
         )
 
-        assertEquals(Environment.Prod.Us, fakeEnvironmentRepository.environment)
+        assertEquals(Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")), fakeEnvironmentRepository.environment)
         verify(exactly = 1) {
             userStateManager.hasPendingAccountAddition = false
         }
@@ -6765,14 +6716,14 @@ class AuthRepositoryTest {
     fun `switchAccount when the given userId does not correspond to a saved account should do nothing`() {
         val invalidId = "invalidId"
         fakeAuthDiskSource.userState = SINGLE_USER_STATE_1
-        fakeEnvironmentRepository.environment = Environment.Prod.Eu
+        fakeEnvironmentRepository.environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.eu.com"))
 
         assertEquals(
             SwitchAccountResult.NoChange,
             repository.switchAccount(userId = invalidId),
         )
 
-        assertEquals(Environment.Prod.Us, fakeEnvironmentRepository.environment)
+        assertEquals(Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")), fakeEnvironmentRepository.environment)
     }
 
     @Suppress("MaxLineLength")
@@ -6780,7 +6731,7 @@ class AuthRepositoryTest {
     fun `switchAccount when the userId is valid should update the current UserState and reset any pending account additions`() {
         val updatedUserId = USER_ID_2
         fakeAuthDiskSource.userState = MULTI_USER_STATE
-        fakeEnvironmentRepository.environment = Environment.Prod.Eu
+        fakeEnvironmentRepository.environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.eu.com"))
         repository.hasPendingAccountAddition = true
 
         assertEquals(
@@ -6788,7 +6739,7 @@ class AuthRepositoryTest {
             repository.switchAccount(userId = updatedUserId),
         )
 
-        assertEquals(Environment.Prod.Eu, fakeEnvironmentRepository.environment)
+        assertEquals(Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.eu.com")), fakeEnvironmentRepository.environment)
         verify(exactly = 1) {
             userStateManager.hasPendingAccountAddition = false
         }
@@ -6874,38 +6825,6 @@ class AuthRepositoryTest {
             ),
             result,
         )
-    }
-
-    @Test
-    fun `getPasswordBreachCount should return failure when service returns failure`() = runTest {
-        val password = "password"
-        val error = Throwable("Fail")
-        coEvery {
-            haveIBeenPwnedService.getPasswordBreachCount(password)
-        } returns error.asFailure()
-
-        val result = repository.getPasswordBreachCount(password)
-
-        coVerify(exactly = 1) {
-            haveIBeenPwnedService.getPasswordBreachCount(password)
-        }
-        assertEquals(BreachCountResult.Error(error = error), result)
-    }
-
-    @Test
-    fun `getPasswordBreachCount should return success when service returns success`() = runTest {
-        val password = "password"
-        val breachCount = 5
-        coEvery {
-            haveIBeenPwnedService.getPasswordBreachCount(password)
-        } returns breachCount.asSuccess()
-
-        val result = repository.getPasswordBreachCount(password)
-
-        coVerify(exactly = 1) {
-            haveIBeenPwnedService.getPasswordBreachCount(password)
-        }
-        assertEquals(BreachCountResult.Success(breachCount), result)
     }
 
     @Test
@@ -7478,7 +7397,7 @@ class AuthRepositoryTest {
         every {
             GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS.toUserState(
                 previousUserState = null,
-                environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
                 passwordPassesPolicy = true,
             )
         } returns SINGLE_USER_STATE_1
@@ -7692,7 +7611,7 @@ private val PROFILE_1_WITH_EMAIL_SALT = BASE_PROFILE_1.copy(
 )
 private val ACCOUNT_1 = AccountJson(
     profile = PROFILE_1,
-    settings = AccountJson.Settings(environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US),
+    settings = AccountJson.Settings(environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com")),
 )
 private val ACCOUNT_2 = AccountJson(
     profile = AccountJson.Profile(
@@ -7715,7 +7634,7 @@ private val ACCOUNT_2 = AccountJson(
         creationDate = Instant.parse("2024-09-13T01:00:00.00Z"),
     ),
     settings = AccountJson.Settings(
-        environmentUrlData = EnvironmentUrlDataJson.DEFAULT_EU,
+        environmentUrlData = EnvironmentUrlDataJson(base = "https://example.eu.com"),
     ),
 )
 private val SINGLE_USER_STATE_1 = UserStateJson(

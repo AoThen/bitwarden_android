@@ -4,7 +4,6 @@ import com.bitwarden.network.BitwardenServiceClient
 import com.bitwarden.network.service.AccountsService
 import com.bitwarden.network.service.AuthRequestsService
 import com.bitwarden.network.service.DevicesService
-import com.bitwarden.network.service.HaveIBeenPwnedService
 import com.bitwarden.network.service.IdentityService
 import com.bitwarden.network.service.NewAuthRequestService
 import com.bitwarden.network.service.OrganizationService
@@ -44,12 +43,6 @@ object AuthNetworkModule {
     fun providesIdentityService(
         bitwardenServiceClient: BitwardenServiceClient,
     ): IdentityService = bitwardenServiceClient.identityService
-
-    @Provides
-    @Singleton
-    fun providesHaveIBeenPwnedService(
-        bitwardenServiceClient: BitwardenServiceClient,
-    ): HaveIBeenPwnedService = bitwardenServiceClient.haveIBeenPwnedService
 
     @Provides
     @Singleton

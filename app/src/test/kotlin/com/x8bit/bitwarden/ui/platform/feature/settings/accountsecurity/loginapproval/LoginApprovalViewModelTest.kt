@@ -5,6 +5,7 @@ import app.cash.turbine.test
 import com.bitwarden.core.data.manager.toast.ToastManager
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.ui.platform.base.BaseViewModelTest
 import com.bitwarden.ui.platform.components.snackbar.model.BitwardenSnackbarData
 import com.bitwarden.ui.platform.manager.snackbar.SnackbarRelayManager
@@ -468,7 +469,7 @@ private val DEFAULT_USER_STATE = UserState(
             userId = USER_ID,
             name = "Active User",
             email = EMAIL,
-            environment = Environment.Prod.Us,
+            environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
             avatarColorHex = "#aa00aa",
             isBiometricsEnabled = false,
             isPremium = true,
@@ -490,7 +491,7 @@ private val DEFAULT_USER_STATE = UserState(
             userId = USER_ID_2,
             name = "Second User",
             email = EMAIL_2,
-            environment = Environment.Prod.Us,
+            environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
             avatarColorHex = "#aa00aa",
             isBiometricsEnabled = false,
             isPremium = true,

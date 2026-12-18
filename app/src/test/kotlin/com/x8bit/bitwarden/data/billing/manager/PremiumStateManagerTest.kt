@@ -355,7 +355,7 @@ class PremiumStateManagerTest {
 
     @Test
     fun `webVaultUpgradeToPremiumUrl should use the US web vault for the US environment`() {
-        fakeEnvironmentRepository.environment = Environment.Prod.Us
+        fakeEnvironmentRepository.environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com"))
         val manager = createManager()
         assertEquals(
             "https://vault.bitwarden.com/#/settings/subscription/premium" +
@@ -367,7 +367,7 @@ class PremiumStateManagerTest {
     @Test
     fun `webVaultUpgradeToPremiumUrl should follow the current environment`() {
         val manager = createManager()
-        fakeEnvironmentRepository.environment = Environment.Prod.Eu
+        fakeEnvironmentRepository.environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.eu.com"))
         assertEquals(
             "https://vault.bitwarden.eu/#/settings/subscription/premium" +
                 "?callToAction=upgradeToPremium",
@@ -377,7 +377,7 @@ class PremiumStateManagerTest {
 
     @Test
     fun `isSelfHosted should return false on cloud environment regardless of flag`() {
-        fakeEnvironmentRepository.environment = Environment.Prod.Us
+        fakeEnvironmentRepository.environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com"))
         val manager = createManager()
         mutableDebugDisableSelfHostPremiumCheckFlagFlow.value = false
         assertFalse(manager.isSelfHosted)
@@ -388,7 +388,7 @@ class PremiumStateManagerTest {
     @Test
     fun `isSelfHosted should return true on self-hosted environment when flag is disabled`() {
         fakeEnvironmentRepository.environment = Environment.SelfHosted(
-            environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+            environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
         )
         mutableDebugDisableSelfHostPremiumCheckFlagFlow.value = false
         val manager = createManager()
@@ -398,7 +398,7 @@ class PremiumStateManagerTest {
     @Test
     fun `isSelfHosted should return false on self-hosted environment when flag is enabled`() {
         fakeEnvironmentRepository.environment = Environment.SelfHosted(
-            environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+            environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
         )
         mutableDebugDisableSelfHostPremiumCheckFlagFlow.value = true
         val manager = createManager()
@@ -407,7 +407,7 @@ class PremiumStateManagerTest {
 
     @Test
     fun `isSelfHostedFlow should emit false on cloud environment regardless of flag`() = runTest {
-        fakeEnvironmentRepository.environment = Environment.Prod.Us
+        fakeEnvironmentRepository.environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com"))
         val manager = createManager()
         manager.isSelfHostedFlow.test {
             assertFalse(awaitItem())
@@ -420,7 +420,7 @@ class PremiumStateManagerTest {
     fun `isSelfHostedFlow should emit true on self-hosted environment when flag is disabled`() =
         runTest {
             fakeEnvironmentRepository.environment = Environment.SelfHosted(
-                environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
             )
             val manager = createManager()
             manager.isSelfHostedFlow.test {
@@ -432,7 +432,7 @@ class PremiumStateManagerTest {
     fun `isSelfHostedFlow should re-emit when debug-disable flag toggles on self-hosted env`() =
         runTest {
             fakeEnvironmentRepository.environment = Environment.SelfHosted(
-                environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
             )
             val manager = createManager()
             manager.isSelfHostedFlow.test {
@@ -1559,7 +1559,7 @@ private fun createAccountJson(
         userDecryptionOptions = null,
         creationDate = creationDate,
     ),
-    settings = AccountJson.Settings(environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US),
+    settings = AccountJson.Settings(environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com")),
 )
 
 /**

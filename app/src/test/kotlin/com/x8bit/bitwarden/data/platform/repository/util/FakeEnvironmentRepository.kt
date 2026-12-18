@@ -1,6 +1,7 @@
 package com.x8bit.bitwarden.data.platform.repository.util
 
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.x8bit.bitwarden.data.platform.repository.EnvironmentRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,5 +26,5 @@ class FakeEnvironmentRepository : EnvironmentRepository {
 
     override fun loadEnvironmentForEmail(userEmail: String): Boolean = true
 
-    private val mutableEnvironmentStateFlow = MutableStateFlow<Environment>(Environment.Prod.Us)
+    private val mutableEnvironmentStateFlow = MutableStateFlow<Environment>(Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")))
 }

@@ -767,9 +767,6 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
             .assertTextEquals("Password", "")
             .assertIsEnabled()
         composeTestRule
-            .onNodeWithTextAfterScroll("Check password for data breaches")
-            .assertIsDisplayed()
-        composeTestRule
             .onNodeWithContentDescription("Generate password")
             .assertIsDisplayed()
         composeTestRule
@@ -791,9 +788,6 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
         composeTestRule
             .onNodeWithText("Password")
             .assertTextEquals("Password", "••••••••")
-        composeTestRule
-            .onNodeWithText("Check password for data breaches")
-            .assertIsDisplayed()
         composeTestRule
             .onNodeWithContentDescription("Generate password")
             .assertIsDisplayed()
@@ -830,9 +824,6 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
             .onNodeWithText("Password")
             .assertTextEquals("Password", "••••••••")
             .assertIsNotEnabled()
-        composeTestRule
-            .onNodeWithContentDescription("Check if password has been exposed.")
-            .assertDoesNotExist()
         composeTestRule
             .onNodeWithContentDescription("Generate password")
             .assertDoesNotExist()
@@ -933,22 +924,6 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
             viewModel.trySendAction(
                 VaultAddEditAction.ItemType.LoginType.OpenUsernameGeneratorClick,
             )
-        }
-    }
-
-    @Suppress("MaxLineLength")
-    @Test
-    fun `in ItemType_Login state clicking Password checker action should trigger PasswordCheckerClick`() {
-        mutableStateFlow.update { currentState ->
-            updateLoginType(currentState) { copy(password = "password") }
-        }
-
-        composeTestRule
-            .onNodeWithTextAfterScroll(text = "Check password for data breaches")
-            .performClick()
-
-        verify {
-            viewModel.trySendAction(VaultAddEditAction.ItemType.LoginType.PasswordCheckerClick)
         }
     }
 

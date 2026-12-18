@@ -6,6 +6,7 @@ import androidx.credentials.provider.ProviderCreateCredentialRequest
 import com.bitwarden.collections.CollectionView
 import com.bitwarden.core.data.util.toFormattedDateTimeStyle
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.data.repository.util.baseIconUrl
 import com.bitwarden.data.repository.util.baseWebSendUrl
 import com.bitwarden.send.SendType
@@ -683,7 +684,7 @@ class VaultItemListingDataExtensionsTest {
             itemListingType = VaultItemListingState.ItemListingType.Vault.Folder("mockId-1"),
             vaultFilterType = VaultFilterType.AllVaults,
             hasMasterPassword = true,
-            baseIconUrl = Environment.Prod.Us.baseIconUrl,
+            baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
             isIconLoadingDisabled = false,
             autofillSelectionData = null,
             createCredentialRequestData = null,
@@ -776,7 +777,7 @@ class VaultItemListingDataExtensionsTest {
             itemListingType = VaultItemListingState.ItemListingType.Vault.Folder("mockId-1"),
             vaultFilterType = VaultFilterType.AllVaults,
             hasMasterPassword = true,
-            baseIconUrl = Environment.Prod.Us.baseIconUrl,
+            baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
             isIconLoadingDisabled = false,
             autofillSelectionData = AutofillSelectionData(
                 type = AutofillSelectionData.Type.LOGIN,
@@ -863,7 +864,7 @@ class VaultItemListingDataExtensionsTest {
             itemListingType = VaultItemListingState.ItemListingType.Vault.Folder("mockId-1"),
             vaultFilterType = VaultFilterType.AllVaults,
             hasMasterPassword = false,
-            baseIconUrl = Environment.Prod.Us.baseIconUrl,
+            baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
             isIconLoadingDisabled = false,
             autofillSelectionData = AutofillSelectionData(
                 type = AutofillSelectionData.Type.LOGIN,
@@ -937,7 +938,7 @@ class VaultItemListingDataExtensionsTest {
                 itemListingType = VaultItemListingState.ItemListingType.Vault.Trash,
                 vaultFilterType = VaultFilterType.AllVaults,
                 hasMasterPassword = true,
-                baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                 isIconLoadingDisabled = false,
                 autofillSelectionData = null,
                 createCredentialRequestData = null,
@@ -960,7 +961,7 @@ class VaultItemListingDataExtensionsTest {
                 ),
                 vaultFilterType = VaultFilterType.AllVaults,
                 hasMasterPassword = true,
-                baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                 isIconLoadingDisabled = false,
                 autofillSelectionData = null,
                 createCredentialRequestData = null,
@@ -981,7 +982,7 @@ class VaultItemListingDataExtensionsTest {
                 itemListingType = VaultItemListingState.ItemListingType.Vault.SshKey,
                 vaultFilterType = VaultFilterType.AllVaults,
                 hasMasterPassword = true,
-                baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                 isIconLoadingDisabled = false,
                 autofillSelectionData = null,
                 createCredentialRequestData = null,
@@ -1002,7 +1003,7 @@ class VaultItemListingDataExtensionsTest {
                 itemListingType = VaultItemListingState.ItemListingType.Vault.BankAccount,
                 vaultFilterType = VaultFilterType.AllVaults,
                 hasMasterPassword = true,
-                baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                 isIconLoadingDisabled = false,
                 autofillSelectionData = null,
                 createCredentialRequestData = null,
@@ -1023,7 +1024,7 @@ class VaultItemListingDataExtensionsTest {
                 itemListingType = VaultItemListingState.ItemListingType.Vault.License,
                 vaultFilterType = VaultFilterType.AllVaults,
                 hasMasterPassword = true,
-                baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                 isIconLoadingDisabled = false,
                 autofillSelectionData = null,
                 createCredentialRequestData = null,
@@ -1044,7 +1045,7 @@ class VaultItemListingDataExtensionsTest {
                 itemListingType = VaultItemListingState.ItemListingType.Vault.Passport,
                 vaultFilterType = VaultFilterType.AllVaults,
                 hasMasterPassword = true,
-                baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                 isIconLoadingDisabled = false,
                 autofillSelectionData = null,
                 createCredentialRequestData = null,
@@ -1066,7 +1067,7 @@ class VaultItemListingDataExtensionsTest {
                 itemListingType = VaultItemListingState.ItemListingType.Vault.Login,
                 vaultFilterType = VaultFilterType.AllVaults,
                 hasMasterPassword = true,
-                baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                 isIconLoadingDisabled = false,
                 autofillSelectionData = null,
                 createCredentialRequestData = null,
@@ -1087,7 +1088,7 @@ class VaultItemListingDataExtensionsTest {
                 itemListingType = VaultItemListingState.ItemListingType.Vault.Card,
                 vaultFilterType = VaultFilterType.AllVaults,
                 hasMasterPassword = true,
-                baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                 isIconLoadingDisabled = false,
                 autofillSelectionData = null,
                 createCredentialRequestData = null,
@@ -1108,7 +1109,7 @@ class VaultItemListingDataExtensionsTest {
                 itemListingType = VaultItemListingState.ItemListingType.Vault.SecureNote,
                 vaultFilterType = VaultFilterType.AllVaults,
                 hasMasterPassword = true,
-                baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                 isIconLoadingDisabled = false,
                 autofillSelectionData = null,
                 createCredentialRequestData = null,
@@ -1129,7 +1130,7 @@ class VaultItemListingDataExtensionsTest {
                 itemListingType = VaultItemListingState.ItemListingType.Vault.Identity,
                 vaultFilterType = VaultFilterType.AllVaults,
                 hasMasterPassword = true,
-                baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                 isIconLoadingDisabled = false,
                 autofillSelectionData = null,
                 createCredentialRequestData = null,
@@ -1152,7 +1153,7 @@ class VaultItemListingDataExtensionsTest {
                 itemListingType = VaultItemListingState.ItemListingType.Vault.Archive,
                 vaultFilterType = VaultFilterType.AllVaults,
                 hasMasterPassword = true,
-                baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                 isIconLoadingDisabled = false,
                 autofillSelectionData = null,
                 createCredentialRequestData = null,
@@ -1173,7 +1174,7 @@ class VaultItemListingDataExtensionsTest {
                 itemListingType = VaultItemListingState.ItemListingType.Vault.Login,
                 vaultFilterType = VaultFilterType.AllVaults,
                 hasMasterPassword = true,
-                baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                 isIconLoadingDisabled = false,
                 autofillSelectionData = AutofillSelectionData(
                     type = AutofillSelectionData.Type.LOGIN,
@@ -1198,7 +1199,7 @@ class VaultItemListingDataExtensionsTest {
                 itemListingType = VaultItemListingState.ItemListingType.Vault.Login,
                 vaultFilterType = VaultFilterType.AllVaults,
                 hasMasterPassword = true,
-                baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                 isIconLoadingDisabled = false,
                 autofillSelectionData = null,
                 createCredentialRequestData = CreateCredentialRequest(
@@ -1225,7 +1226,7 @@ class VaultItemListingDataExtensionsTest {
                 itemListingType = VaultItemListingState.ItemListingType.Vault.Trash,
                 vaultFilterType = VaultFilterType.AllVaults,
                 hasMasterPassword = true,
-                baseIconUrl = Environment.Prod.Us.baseIconUrl,
+                baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
                 isIconLoadingDisabled = false,
                 autofillSelectionData = null,
                 createCredentialRequestData = null,
@@ -1256,7 +1257,7 @@ class VaultItemListingDataExtensionsTest {
 
             val result = sendViewList.toViewState(
                 itemListingType = VaultItemListingState.ItemListingType.Send.SendFile,
-                baseWebSendUrl = Environment.Prod.Us.baseWebSendUrl,
+                baseWebSendUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseWebSendUrl,
                 clock = clock,
             )
 
@@ -1278,7 +1279,7 @@ class VaultItemListingDataExtensionsTest {
     fun `toViewState should return NoLogins state for empty SendFile list`() {
         val result = emptyList<SendView>().toViewState(
             itemListingType = VaultItemListingState.ItemListingType.Send.SendFile,
-            baseWebSendUrl = Environment.Prod.Us.baseWebSendUrl,
+            baseWebSendUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseWebSendUrl,
             clock = clock,
         )
 
@@ -1296,7 +1297,7 @@ class VaultItemListingDataExtensionsTest {
     fun `toViewState should return NoLogins state for empty SendText list`() {
         val result = emptyList<SendView>().toViewState(
             itemListingType = VaultItemListingState.ItemListingType.Send.SendText,
-            baseWebSendUrl = Environment.Prod.Us.baseWebSendUrl,
+            baseWebSendUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseWebSendUrl,
             clock = clock,
         )
 
@@ -1491,7 +1492,7 @@ class VaultItemListingDataExtensionsTest {
             itemListingType = VaultItemListingState.ItemListingType.Vault.Folder("1"),
             vaultFilterType = VaultFilterType.AllVaults,
             hasMasterPassword = true,
-            baseIconUrl = Environment.Prod.Us.baseIconUrl,
+            baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
             isIconLoadingDisabled = false,
             autofillSelectionData = null,
             createCredentialRequestData = null,
@@ -1538,7 +1539,7 @@ class VaultItemListingDataExtensionsTest {
             itemListingType = VaultItemListingState.ItemListingType.Vault.Collection("mockId-1"),
             vaultFilterType = VaultFilterType.AllVaults,
             hasMasterPassword = true,
-            baseIconUrl = Environment.Prod.Us.baseIconUrl,
+            baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
             isIconLoadingDisabled = false,
             autofillSelectionData = null,
             createCredentialRequestData = null,
@@ -1590,7 +1591,7 @@ class VaultItemListingDataExtensionsTest {
             itemListingType = VaultItemListingState.ItemListingType.Vault.Collection("mockId-1"),
             vaultFilterType = VaultFilterType.AllVaults,
             hasMasterPassword = true,
-            baseIconUrl = Environment.Prod.Us.baseIconUrl,
+            baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
             isIconLoadingDisabled = false,
             autofillSelectionData = null,
             createCredentialRequestData = null,
@@ -1765,7 +1766,7 @@ class VaultItemListingDataExtensionsTest {
             itemListingType = VaultItemListingState.ItemListingType.Vault.Card,
             vaultFilterType = VaultFilterType.AllVaults,
             hasMasterPassword = true,
-            baseIconUrl = Environment.Prod.Us.baseIconUrl,
+            baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
             isIconLoadingDisabled = false,
             autofillSelectionData = null,
             createCredentialRequestData = null,
@@ -1815,7 +1816,7 @@ class VaultItemListingDataExtensionsTest {
             itemListingType = VaultItemListingState.ItemListingType.Vault.Card,
             vaultFilterType = VaultFilterType.AllVaults,
             hasMasterPassword = true,
-            baseIconUrl = Environment.Prod.Us.baseIconUrl,
+            baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
             isIconLoadingDisabled = false,
             autofillSelectionData = null,
             createCredentialRequestData = null,
@@ -1860,7 +1861,7 @@ class VaultItemListingDataExtensionsTest {
         itemListingType = VaultItemListingState.ItemListingType.Vault.Collection("mockId-1"),
         vaultFilterType = vaultFilterType,
         hasMasterPassword = true,
-        baseIconUrl = Environment.Prod.Us.baseIconUrl,
+        baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
         isIconLoadingDisabled = false,
         autofillSelectionData = null,
         createCredentialRequestData = null,

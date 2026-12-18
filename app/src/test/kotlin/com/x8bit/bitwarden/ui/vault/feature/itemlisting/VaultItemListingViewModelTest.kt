@@ -22,6 +22,7 @@ import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.core.data.util.asFailure
 import com.bitwarden.core.data.util.asSuccess
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.data.repository.util.baseIconUrl
 import com.bitwarden.data.repository.util.baseWebSendUrl
 import com.bitwarden.policies.Policy
@@ -200,7 +201,7 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
         coEvery { getCipher(any()) } returns GetCipherResult.Success(createMockCipherView(1))
     }
     private val environmentRepository: EnvironmentRepository = mockk {
-        every { environment } returns Environment.Prod.Us
+        every { environment } returns Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com"))
         every { environmentStateFlow } returns mockk()
     }
 
@@ -6819,7 +6820,7 @@ class VaultItemListingViewModelTest : BaseViewModelTest() {
             accountSummaries = DEFAULT_USER_STATE.toAccountSummaries(),
             viewState = viewState,
             vaultFilterType = vaultRepository.vaultFilterType,
-            baseWebSendUrl = Environment.Prod.Us.baseWebSendUrl,
+            baseWebSendUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseWebSendUrl,
             baseIconUrl = environmentRepository.environment.baseIconUrl,
             isIconLoadingDisabled = settingsRepository.isIconLoadingDisabled,
             isPullToRefreshSettingEnabled = false,
@@ -6840,7 +6841,7 @@ private val DEFAULT_ACCOUNT = UserState.Account(
     userId = "activeUserId",
     name = "Active User",
     email = "active@bitwarden.com",
-    environment = Environment.Prod.Us,
+    environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
     avatarColorHex = "#aa00aa",
     isPremium = true,
     isPremiumFromSelf = true,

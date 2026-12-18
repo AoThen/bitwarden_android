@@ -19,7 +19,7 @@ import androidx.compose.ui.test.performTextInput
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.ui.util.asText
 import com.x8bit.bitwarden.ui.auth.feature.completeregistration.CompleteRegistrationAction.BackClick
-import com.x8bit.bitwarden.ui.auth.feature.completeregistration.CompleteRegistrationAction.CheckDataBreachesToggle
+
 import com.x8bit.bitwarden.ui.auth.feature.completeregistration.CompleteRegistrationAction.ConfirmPasswordInputChange
 import com.x8bit.bitwarden.ui.auth.feature.completeregistration.CompleteRegistrationAction.ContinueWithBreachedPasswordClick
 import com.x8bit.bitwarden.ui.auth.feature.completeregistration.CompleteRegistrationAction.ErrorDialogDismiss
@@ -82,15 +82,6 @@ class CompleteRegistrationScreenTest : BitwardenComposeTest() {
     fun `close click should send CloseClick action`() {
         composeTestRule.onNodeWithContentDescription("Back").performClick()
         verify { viewModel.trySendAction(BackClick) }
-    }
-
-    @Test
-    fun `check data breaches click should send CheckDataBreachesToggle action`() {
-        composeTestRule
-            .onNodeWithText("Check known data breaches for this password")
-            .performScrollTo()
-            .performClick()
-        verify { viewModel.trySendAction(CheckDataBreachesToggle(false)) }
     }
 
     @Test
@@ -353,7 +344,6 @@ class CompleteRegistrationScreenTest : BitwardenComposeTest() {
             passwordInput = "",
             confirmPasswordInput = "",
             passwordHintInput = "",
-            isCheckDataBreachesToggled = true,
             dialog = null,
             passwordStrengthState = PasswordStrengthState.NONE,
             minimumPasswordLength = 12,

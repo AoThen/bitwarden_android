@@ -154,7 +154,6 @@ fun CompleteRegistrationScreen(
                 passwordStrengthState = state.passwordStrengthState,
                 confirmPasswordInput = state.confirmPasswordInput,
                 passwordHintInput = state.passwordHintInput,
-                isCheckDataBreachesToggled = state.isCheckDataBreachesToggled,
                 handler = handler,
                 nextButtonEnabled = state.validSubmissionReady,
                 callToActionText = stringResource(BitwardenString.next),
@@ -173,7 +172,6 @@ private fun CompleteRegistrationContent(
     passwordStrengthState: PasswordStrengthState,
     confirmPasswordInput: String,
     passwordHintInput: String,
-    isCheckDataBreachesToggled: Boolean,
     nextButtonEnabled: Boolean,
     minimumPasswordLength: Int,
     callToActionText: String,
@@ -277,18 +275,6 @@ private fun CompleteRegistrationContent(
                 .fillMaxWidth()
                 .standardHorizontalMargin(),
         )
-        Spacer(modifier = Modifier.height(height = 8.dp))
-        BitwardenSwitch(
-            label = stringResource(
-                id = BitwardenString.check_known_data_breaches_for_this_password,
-            ),
-            isChecked = isCheckDataBreachesToggled,
-            onCheckedChange = handler.onCheckDataBreachesToggle,
-            cardStyle = CardStyle.Full,
-            modifier = Modifier
-                .testTag("CheckExposedMasterPasswordToggle")
-                .standardHorizontalMargin(),
-        )
         Spacer(modifier = Modifier.height(height = 16.dp))
         BitwardenFilledButton(
             label = callToActionText,
@@ -368,7 +354,6 @@ private fun CompleteRegistrationContentOldUI_preview() {
             passwordStrengthState = PasswordStrengthState.WEAK_3,
             confirmPasswordInput = "consequat",
             passwordHintInput = "dissentiunt",
-            isCheckDataBreachesToggled = false,
             handler = CompleteRegistrationHandler(
                 onDismissErrorDialog = {},
                 onContinueWithBreachedPasswordClick = {},
@@ -376,7 +361,6 @@ private fun CompleteRegistrationContentOldUI_preview() {
                 onPasswordInputChange = {},
                 onConfirmPasswordInputChange = {},
                 onPasswordHintChange = {},
-                onCheckDataBreachesToggle = {},
                 onLearnToPreventLockout = {},
                 onMakeStrongPassword = {},
                 onCallToAction = {},

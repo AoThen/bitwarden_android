@@ -5,6 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.bitwarden.data.manager.file.FileManager
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.exporters.ExportFormat
 import com.bitwarden.policies.PolicyType
 import com.bitwarden.ui.platform.base.BaseViewModelTest
@@ -842,7 +843,7 @@ private val DEFAULT_USER_STATE = UserState(
             name = "Active User",
             email = "email",
             avatarColorHex = "#aa00aa",
-            environment = Environment.Prod.Us,
+            environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
             isPremium = true,
             isPremiumFromSelf = true,
             isLoggedIn = true,

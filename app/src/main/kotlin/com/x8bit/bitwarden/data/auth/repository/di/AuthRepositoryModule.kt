@@ -5,7 +5,6 @@ import com.bitwarden.core.data.manager.toast.ToastManager
 import com.bitwarden.data.datasource.disk.ConfigDiskSource
 import com.bitwarden.network.service.AccountsService
 import com.bitwarden.network.service.DevicesService
-import com.bitwarden.network.service.HaveIBeenPwnedService
 import com.bitwarden.network.service.IdentityService
 import com.bitwarden.network.service.OrganizationService
 import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
@@ -52,7 +51,6 @@ object AuthRepositoryModule {
         accountsService: AccountsService,
         devicesService: DevicesService,
         identityService: IdentityService,
-        haveIBeenPwnedService: HaveIBeenPwnedService,
         organizationService: OrganizationService,
         authSdkSource: AuthSdkSource,
         vaultSdkSource: VaultSdkSource,
@@ -89,7 +87,6 @@ object AuthRepositoryModule {
         authDiskSource = authDiskSource,
         settingsDiskSource = settingsDiskSource,
         configDiskSource = configDiskSource,
-        haveIBeenPwnedService = haveIBeenPwnedService,
         dispatcherManager = dispatcherManager,
         environmentRepository = environmentRepository,
         settingsRepository = settingsRepository,

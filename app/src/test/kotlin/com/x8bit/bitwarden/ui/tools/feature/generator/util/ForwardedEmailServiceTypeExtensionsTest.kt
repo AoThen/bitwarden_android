@@ -80,15 +80,7 @@ class ForwardedEmailServiceTypeExtensionsTest {
     ): ServiceType? = when (serviceTypeOption) {
         UsernameGenerationOptions.ForwardedEmailServiceType.NONE -> null
 
-        UsernameGenerationOptions.ForwardedEmailServiceType.ANON_ADDY -> {
-            ServiceType.AddyIo(
-                apiAccessToken = "access_token_anon_addy".takeUnless { useEmptyValues }.orEmpty(),
-                domainName = "anonaddy.com".takeUnless { useEmptyValues }.orEmpty(),
-                selfHostServerUrl = "https://anonaddy.local"
-                    .takeUnless { useEmptyValues }
-                    .orEmpty(),
-            )
-        }
+        UsernameGenerationOptions.ForwardedEmailServiceType.ANON_ADDY -> null
 
         UsernameGenerationOptions.ForwardedEmailServiceType.FIREFOX_RELAY -> {
             ServiceType.FirefoxRelay(
@@ -98,16 +90,7 @@ class ForwardedEmailServiceTypeExtensionsTest {
             )
         }
 
-        UsernameGenerationOptions.ForwardedEmailServiceType.SIMPLE_LOGIN -> {
-            ServiceType.SimpleLogin(
-                apiKey = "api_key_simple_login"
-                    .takeUnless { useEmptyValues }
-                    .orEmpty(),
-                selfHostServerUrl = "https://simplelogin.local"
-                    .takeUnless { useEmptyValues }
-                    .orEmpty(),
-            )
-        }
+        UsernameGenerationOptions.ForwardedEmailServiceType.SIMPLE_LOGIN -> null
 
         UsernameGenerationOptions.ForwardedEmailServiceType.DUCK_DUCK_GO -> {
             ServiceType.DuckDuckGo(

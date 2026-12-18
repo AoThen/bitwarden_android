@@ -11,25 +11,25 @@ class EnvironmentExtensionsTest {
     @Test
     fun `duoAuthTabData should return the correct AuthTabData for all environments`() {
         assertEquals(
-            AuthTabData.HttpsScheme(
-                host = "bitwarden.com",
-                path = "duo-callback",
+            AuthTabData.CustomScheme(
+                callbackUrl = "bitwarden://duo-callback",
+                callbackScheme = "bitwarden",
             ),
-            Environment.Prod.Us.duoAuthTabData,
+            Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).duoAuthTabData,
         )
         assertEquals(
-            AuthTabData.HttpsScheme(
-                host = "bitwarden.eu",
-                path = "duo-callback",
+            AuthTabData.CustomScheme(
+                callbackUrl = "bitwarden://duo-callback",
+                callbackScheme = "bitwarden",
             ),
-            Environment.Prod.Eu.duoAuthTabData,
+            Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.eu.com")).duoAuthTabData,
         )
         assertEquals(
-            AuthTabData.HttpsScheme(
-                host = "bitwarden-gov.com",
-                path = "duo-callback",
+            AuthTabData.CustomScheme(
+                callbackUrl = "bitwarden://duo-callback",
+                callbackScheme = "bitwarden",
             ),
-            Environment.Prod.FedRamp.duoAuthTabData,
+            Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.gov.com")).duoAuthTabData,
         )
         assertEquals(
             AuthTabData.HttpsScheme(
@@ -50,25 +50,25 @@ class EnvironmentExtensionsTest {
     @Test
     fun `webAuthnAuthTabData should return the correct AuthTabData for all environments`() {
         assertEquals(
-            AuthTabData.HttpsScheme(
-                host = "bitwarden.com",
-                path = "webauthn-callback",
+            AuthTabData.CustomScheme(
+                callbackUrl = "bitwarden://webauthn-callback",
+                callbackScheme = "bitwarden",
             ),
-            Environment.Prod.Us.webAuthnAuthTabData,
+            Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).webAuthnAuthTabData,
         )
         assertEquals(
-            AuthTabData.HttpsScheme(
-                host = "bitwarden.eu",
-                path = "webauthn-callback",
+            AuthTabData.CustomScheme(
+                callbackUrl = "bitwarden://webauthn-callback",
+                callbackScheme = "bitwarden",
             ),
-            Environment.Prod.Eu.webAuthnAuthTabData,
+            Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.eu.com")).webAuthnAuthTabData,
         )
         assertEquals(
-            AuthTabData.HttpsScheme(
-                host = "bitwarden-gov.com",
-                path = "webauthn-callback",
+            AuthTabData.CustomScheme(
+                callbackUrl = "bitwarden://webauthn-callback",
+                callbackScheme = "bitwarden",
             ),
-            Environment.Prod.FedRamp.webAuthnAuthTabData,
+            Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.gov.com")).webAuthnAuthTabData,
         )
         assertEquals(
             AuthTabData.HttpsScheme(
@@ -89,25 +89,25 @@ class EnvironmentExtensionsTest {
     @Test
     fun `ssoAuthTabData should return the correct AuthTabData for all environments`() {
         assertEquals(
-            AuthTabData.HttpsScheme(
-                host = "bitwarden.com",
-                path = "sso-callback",
+            AuthTabData.CustomScheme(
+                callbackUrl = "bitwarden://sso-callback",
+                callbackScheme = "bitwarden",
             ),
-            Environment.Prod.Us.ssoAuthTabData,
+            Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).ssoAuthTabData,
         )
         assertEquals(
-            AuthTabData.HttpsScheme(
-                host = "bitwarden.eu",
-                path = "sso-callback",
+            AuthTabData.CustomScheme(
+                callbackUrl = "bitwarden://sso-callback",
+                callbackScheme = "bitwarden",
             ),
-            Environment.Prod.Eu.ssoAuthTabData,
+            Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.eu.com")).ssoAuthTabData,
         )
         assertEquals(
-            AuthTabData.HttpsScheme(
-                host = "bitwarden-gov.com",
-                path = "sso-callback",
+            AuthTabData.CustomScheme(
+                callbackUrl = "bitwarden://sso-callback",
+                callbackScheme = "bitwarden",
             ),
-            Environment.Prod.FedRamp.ssoAuthTabData,
+            Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.gov.com")).ssoAuthTabData,
         )
         assertEquals(
             AuthTabData.HttpsScheme(
@@ -127,31 +127,31 @@ class EnvironmentExtensionsTest {
 
     @Test
     fun `appLinksScheme should return the correct scheme for US environment`() {
-        val expectedScheme = "https"
+        val expectedScheme = "bitwarden"
 
         assertEquals(
             expectedScheme,
-            Environment.Prod.Us.appLinksScheme,
+            Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).appLinksScheme,
         )
     }
 
     @Test
     fun `appLinksScheme should return the correct scheme for EU environment`() {
-        val expectedScheme = "https"
+        val expectedScheme = "bitwarden"
 
         assertEquals(
             expectedScheme,
-            Environment.Prod.Eu.appLinksScheme,
+            Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.eu.com")).appLinksScheme,
         )
     }
 
     @Test
     fun `appLinksScheme should return the correct scheme for FedRAMP environment`() {
-        val expectedScheme = "https"
+        val expectedScheme = "bitwarden"
 
         assertEquals(
             expectedScheme,
-            Environment.Prod.FedRamp.appLinksScheme,
+            Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.gov.com")).appLinksScheme,
         )
     }
 

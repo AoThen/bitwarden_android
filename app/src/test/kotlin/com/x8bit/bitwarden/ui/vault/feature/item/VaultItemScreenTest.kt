@@ -586,10 +586,6 @@ class VaultItemScreenTest : BitwardenComposeTest() {
                     ),
                 )
             }
-            composeTestRule
-                .onNodeWithTextAfterScroll("Show more")
-                .assertIsDisplayed()
-                .performClick()
 
             composeTestRule
                 .onNodeWithText("Show less")
@@ -1213,9 +1209,6 @@ class VaultItemScreenTest : BitwardenComposeTest() {
             .assertTextEquals("Password", "••••••••")
             .assertIsEnabled()
         composeTestRule
-            .onNodeWithTextAfterScroll("Check password for data breaches")
-            .assertIsDisplayed()
-        composeTestRule
             .onNodeWithContentDescription("Copy password")
             .assertIsDisplayed()
         composeTestRule
@@ -1241,9 +1234,6 @@ class VaultItemScreenTest : BitwardenComposeTest() {
             .assertTextEquals("Password", "p@ssw0rd")
             .assertIsEnabled()
         composeTestRule
-            .onNodeWithTextAfterScroll("Check password for data breaches")
-            .assertIsDisplayed()
-        composeTestRule
             .onNodeWithContentDescription("Copy password")
             .assertIsDisplayed()
         composeTestRule
@@ -1268,9 +1258,6 @@ class VaultItemScreenTest : BitwardenComposeTest() {
             .onNodeWithText("Password")
             .assertTextEquals("Password", "••••••••")
             .assertIsNotEnabled()
-        composeTestRule
-            .onNodeWithContentDescription("Check known data breaches for this password")
-            .assertDoesNotExist()
         composeTestRule
             .onNodeWithContentDescription("Copy password")
             .assertDoesNotExist()
@@ -2227,32 +2214,6 @@ class VaultItemScreenTest : BitwardenComposeTest() {
     }
 
     @Test
-    fun `in login state, on breach check click should send CheckForBreachClick`() {
-        val passwordData = VaultItemState.ViewState.Content.ItemType.Login.PasswordData(
-            password = "12345",
-            isVisible = true,
-            canViewPassword = true,
-        )
-        mutableStateFlow.update { currentState ->
-            currentState.copy(
-                viewState = EMPTY_LOGIN_VIEW_STATE.copy(
-                    type = EMPTY_LOGIN_TYPE.copy(
-                        passwordData = passwordData,
-                    ),
-                ),
-            )
-        }
-
-        composeTestRule
-            .onNodeWithTextAfterScroll(text = "Check password for data breaches")
-            .performClick()
-
-        verify {
-            viewModel.trySendAction(VaultItemAction.ItemType.Login.CheckForBreachClick)
-        }
-    }
-
-    @Test
     fun `in login state, on show password click should send PasswordVisibilityClicked`() {
         mutableStateFlow.update { it.copy(viewState = DEFAULT_LOGIN_VIEW_STATE) }
 
@@ -2358,9 +2319,6 @@ class VaultItemScreenTest : BitwardenComposeTest() {
 
         composeTestRule.onNode(isProgressBar).assertDoesNotExist()
 
-        composeTestRule
-            .onNodeWithContentDescription("Copy TOTP")
-            .assertDoesNotExist()
 
         mutableStateFlow.update { currentState ->
             currentState.copy(

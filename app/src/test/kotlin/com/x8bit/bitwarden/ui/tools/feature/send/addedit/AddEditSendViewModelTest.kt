@@ -7,6 +7,7 @@ import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.core.data.repository.model.DataState
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.network.model.SendAccessTypeJson
 import com.bitwarden.send.SendType
 import com.bitwarden.send.SendView
@@ -90,7 +91,7 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
         every { generatorResultFlow } returns mutableGeneratorResultFlow
     }
     private val environmentRepository: EnvironmentRepository = mockk {
-        every { environment } returns Environment.Prod.Us
+        every { environment } returns Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com"))
     }
     private val specialCircumstanceManager: SpecialCircumstanceManager = mockk {
         every { specialCircumstance } returns null
@@ -2518,7 +2519,7 @@ private val DEFAULT_ACCOUNT = UserState.Account(
     userId = "activeUserId",
     name = "Active User",
     email = "active@bitwarden.com",
-    environment = Environment.Prod.Us,
+    environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
     avatarColorHex = "#aa00aa",
     isPremium = true,
     isPremiumFromSelf = true,

@@ -6,6 +6,7 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.data.repository.util.baseWebVaultUrlOrDefault
 import com.bitwarden.network.model.GetTokenResponseJson
 import com.bitwarden.network.model.TwoFactorAuthMethod
@@ -61,7 +62,7 @@ class TwoFactorLoginViewModelTest : BaseViewModelTest() {
         } returns LoginResult.Success
     }
     private val environmentRepository: EnvironmentRepository = mockk {
-        every { environment } returns Environment.Prod.Us
+        every { environment } returns Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com"))
     }
     private val resourceManager: ResourceManager = mockk()
 
@@ -498,8 +499,8 @@ class TwoFactorLoginViewModelTest : BaseViewModelTest() {
             every { authRepository.twoFactorResponse } returns response
             every {
                 generateUriForWebAuth(
-                    baseUrl = Environment.Prod.Us.baseWebVaultUrlOrDefault,
-                    authTabData = Environment.Prod.Us.webAuthnAuthTabData,
+                    baseUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseWebVaultUrlOrDefault,
+                    authTabData = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).webAuthnAuthTabData,
                     data = data,
                     headerText = headerText,
                     buttonText = buttonText,

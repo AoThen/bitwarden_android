@@ -18,16 +18,28 @@ class BaseUrlsProviderImpl(
         .preAuthEnvironmentUrlData
         .toEnvironmentUrlsOrDefault()
         .baseApiUrl
+        .orUnconfigured()
 
     override fun getBaseIdentityUrl(): String = environmentDiskSource
         .preAuthEnvironmentUrlData
         .toEnvironmentUrlsOrDefault()
         .baseIdentityUrl
+        .orUnconfigured()
 
     override fun getBaseEventsUrl(): String = environmentDiskSource
         .preAuthEnvironmentUrlData
         .toEnvironmentUrlsOrDefault()
         .baseEventsUrl
+        .orUnconfigured()
 
     override fun getBaseFillAssistUrl(): String? = environmentDiskSource.fillAssistRulesUrl
 }
+
+/**
+ * Returns [this] when not blank, otherwise a non-resolvable placeholder that is never connected to
+ * an official Bitwarden server. This prevents the SDK/network layer from crashing on an empty base
+ * URL before a self-hosted server has been configured.
+ */
+private fun String.orUnconfigured(): String = if (this.isBlank()) UNCONFIGURED_URL else this
+
+private const val UNCONFIGURED_URL: String = "https://self-hosted.invalid"

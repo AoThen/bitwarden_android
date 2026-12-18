@@ -48,7 +48,6 @@ import com.bitwarden.network.model.VerifyEmailTokenRequestJson
 import com.bitwarden.network.model.VerifyEmailTokenResponseJson
 import com.bitwarden.network.service.AccountsService
 import com.bitwarden.network.service.DevicesService
-import com.bitwarden.network.service.HaveIBeenPwnedService
 import com.bitwarden.network.service.IdentityService
 import com.bitwarden.network.service.OrganizationService
 import com.bitwarden.network.util.isSslHandShakeError
@@ -71,7 +70,6 @@ import com.x8bit.bitwarden.data.auth.manager.UserLogoutManager
 import com.x8bit.bitwarden.data.auth.manager.UserStateManager
 import com.x8bit.bitwarden.data.auth.manager.model.MigrateExistingUserToKeyConnectorResult
 import com.x8bit.bitwarden.data.auth.manager.onboarding.OnboardingManager
-import com.x8bit.bitwarden.data.auth.repository.model.BreachCountResult
 import com.x8bit.bitwarden.data.auth.repository.model.DeleteAccountResult
 import com.x8bit.bitwarden.data.auth.repository.model.EmailTokenResult
 import com.x8bit.bitwarden.data.auth.repository.model.GetDevicesResult
@@ -149,7 +147,6 @@ internal class AuthRepositoryImpl(
     private val clock: Clock,
     private val accountsService: AccountsService,
     private val devicesService: DevicesService,
-    private val haveIBeenPwnedService: HaveIBeenPwnedService,
     private val identityService: IdentityService,
     private val organizationService: OrganizationService,
     private val authSdkSource: AuthSdkSource,
@@ -839,22 +836,8 @@ internal class AuthRepositoryImpl(
         masterPassword: String,
         masterPasswordHint: String?,
         emailVerificationToken: String,
-        shouldCheckDataBreaches: Boolean,
         isMasterPasswordStrong: Boolean,
     ): RegisterResult {
-        if (shouldCheckDataBreaches) {
-            haveIBeenPwnedService
-                .hasPasswordBeenBreached(password = masterPassword)
-                .onSuccess { foundDataBreaches ->
-                    if (foundDataBreaches) {
-                        return if (isMasterPasswordStrong) {
-                            RegisterResult.DataBreachFound
-                        } else {
-                            RegisterResult.DataBreachAndWeakPassword
-                        }
-                    }
-                }
-        }
         if (!isMasterPasswordStrong) {
             return RegisterResult.WeakPassword
         }
@@ -1350,14 +1333,6 @@ internal class AuthRepositoryImpl(
             .fold(
                 onFailure = { KnownDeviceResult.Error(error = it) },
                 onSuccess = { KnownDeviceResult.Success(isKnownDevice = it) },
-            )
-
-    override suspend fun getPasswordBreachCount(password: String): BreachCountResult =
-        haveIBeenPwnedService
-            .getPasswordBreachCount(password)
-            .fold(
-                onFailure = { BreachCountResult.Error(error = it) },
-                onSuccess = { BreachCountResult.Success(it) },
             )
 
     override fun getPasswordStrength(

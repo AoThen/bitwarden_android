@@ -9,14 +9,12 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.androidx.room3)
-    alias(libs.plugins.crashlytics)
     alias(libs.plugins.hilt)
     alias(libs.plugins.kotlin.compose.compiler)
     alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.google.protobuf)
-    alias(libs.plugins.google.services)
 }
 
 /**
@@ -229,9 +227,6 @@ dependencies {
     implementation(libs.androidx.splashscreen)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.bitwarden.sdk)
-    implementation(platform(libs.google.firebase.bom))
-    implementation(libs.google.firebase.cloud.messaging)
-    implementation(libs.google.firebase.crashlytics)
     implementation(libs.google.hilt.android)
     ksp(libs.google.hilt.compiler)
     implementation(libs.google.guava)

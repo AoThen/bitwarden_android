@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.core.net.toUri
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.data.repository.util.baseIconUrl
 import com.bitwarden.data.repository.util.baseWebSendUrl
 import com.bitwarden.send.SendType
@@ -2711,9 +2712,9 @@ private val DEFAULT_STATE = VaultItemListingState(
     accountSummaries = ACCOUNT_SUMMARIES,
     viewState = VaultItemListingState.ViewState.Loading,
     vaultFilterType = VaultFilterType.AllVaults,
-    baseWebSendUrl = Environment.Prod.Us.baseWebSendUrl,
+    baseWebSendUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseWebSendUrl,
     isIconLoadingDisabled = false,
-    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
     isPullToRefreshSettingEnabled = false,
     dialogState = null,
     policyDisablesSend = false,

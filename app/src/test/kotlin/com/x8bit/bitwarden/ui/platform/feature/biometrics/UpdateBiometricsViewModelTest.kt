@@ -2,6 +2,7 @@ package com.x8bit.bitwarden.ui.platform.feature.biometrics
 
 import app.cash.turbine.test
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.ui.platform.base.BaseViewModelTest
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.util.asText
@@ -252,7 +253,7 @@ private val DEFAULT_USER_ACCOUNT: UserState.Account = UserState.Account(
     name = "Active User",
     email = "active@bitwarden.com",
     avatarColorHex = "#aa00aa",
-    environment = Environment.Prod.Us,
+    environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
     isPremium = true,
     isPremiumFromSelf = true,
     isLoggedIn = true,

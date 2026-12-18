@@ -3,6 +3,7 @@ package com.x8bit.bitwarden.ui.vault.feature.importlogins
 import android.net.Uri
 import app.cash.turbine.test
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.ui.platform.base.BaseViewModelTest
 import com.bitwarden.ui.platform.components.snackbar.model.BitwardenSnackbarData
 import com.bitwarden.ui.platform.manager.snackbar.SnackbarRelayManager
@@ -44,13 +45,13 @@ class ImportLoginsViewModelTest : BaseViewModelTest() {
     }
 
     private val environmentRepository: EnvironmentRepository = mockk {
-        every { environment } returns Environment.Prod.Us
+        every { environment } returns Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com"))
     }
 
     @BeforeEach
     fun setUp() {
         mockkStatic(Uri::parse)
-        every { Uri.parse(Environment.Prod.Us.environmentUrlData.base) } returns mockk {
+        every { Uri.parse(Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).environmentUrlData.base) } returns mockk {
             every { host } returns DEFAULT_VAULT_URL
         }
     }

@@ -26,6 +26,7 @@ import com.bitwarden.core.data.manager.dispatcher.FakeDispatcherManager
 import com.bitwarden.core.data.util.asSuccess
 import com.bitwarden.core.util.isBuildVersionAtLeast
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.OnboardingStatus
 import com.x8bit.bitwarden.data.auth.repository.AuthRepository
 import com.x8bit.bitwarden.data.auth.repository.model.UserState
@@ -691,7 +692,7 @@ private fun createMockAccounts(number: Int): List<UserState.Account> {
                 name = null,
                 email = "mockEmail-$it",
                 avatarColorHex = "$it",
-                environment = Environment.Prod.Us,
+                environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
                 isPremium = true,
                 isPremiumFromSelf = true,
                 isLoggedIn = true,

@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.data.repository.util.baseIconUrl
 import com.bitwarden.ui.util.asText
 import com.bitwarden.ui.util.assertNoDialogExists
@@ -516,7 +517,7 @@ private val DEFAULT_STATE = VerificationCodeState(
     viewState = VerificationCodeState.ViewState.Loading,
     vaultFilterType = VaultFilterType.AllVaults,
     isIconLoadingDisabled = false,
-    baseIconUrl = Environment.Prod.Us.baseIconUrl,
+    baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
     isPullToRefreshSettingEnabled = false,
     dialogState = null,
     isRefreshing = false,

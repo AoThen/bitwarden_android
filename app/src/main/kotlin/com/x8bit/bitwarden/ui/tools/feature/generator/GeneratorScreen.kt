@@ -1289,48 +1289,6 @@ private fun ForwardedEmailAliasTypeContent(
         Spacer(modifier = Modifier.height(8.dp))
 
         when (usernameTypeState.selectedServiceType) {
-            is ServiceType.AddyIo -> {
-                BitwardenPasswordField(
-                    label = stringResource(
-                        id = BitwardenString.api_access_token_required_parenthesis,
-                    ),
-                    value = usernameTypeState.selectedServiceType.apiAccessToken,
-                    onValueChange = forwardedEmailAliasHandlers.onAddyIoAccessTokenTextChange,
-                    showPasswordTestTag = "ShowForwardedEmailApiSecretButton",
-                    passwordFieldTestTag = "ForwardedEmailApiSecretEntry",
-                    cardStyle = CardStyle.Full,
-                    modifier = Modifier
-                        .standardHorizontalMargin()
-                        .fillMaxWidth(),
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                BitwardenTextField(
-                    label = stringResource(id = BitwardenString.domain_name_required_parenthesis),
-                    value = usernameTypeState.selectedServiceType.domainName,
-                    onValueChange = forwardedEmailAliasHandlers.onAddyIoDomainNameTextChange,
-                    textFieldTestTag = "AnonAddyDomainNameEntry",
-                    cardStyle = CardStyle.Full,
-                    modifier = Modifier
-                        .standardHorizontalMargin()
-                        .fillMaxWidth(),
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                BitwardenTextField(
-                    label = stringResource(id = BitwardenString.self_host_server_url),
-                    value = usernameTypeState.selectedServiceType.selfHostServerUrl,
-                    onValueChange = forwardedEmailAliasHandlers.onAddyIoSelfHostServerUrlChange,
-                    textFieldTestTag = "AnonAddySelfHostUrlEntry",
-                    cardStyle = CardStyle.Full,
-                    modifier = Modifier
-                        .standardHorizontalMargin()
-                        .fillMaxWidth(),
-                )
-            }
-
             is ServiceType.DuckDuckGo -> {
                 BitwardenPasswordField(
                     label = stringResource(id = BitwardenString.api_key_required_parenthesis),
@@ -1395,34 +1353,6 @@ private fun ForwardedEmailAliasTypeContent(
                     value = usernameTypeState.selectedServiceType.domainName,
                     onValueChange = forwardedEmailAliasHandlers.onForwardEmailDomainNameTextChange,
                     textFieldTestTag = "ForwardedEmailDomainNameEntry",
-                    cardStyle = CardStyle.Full,
-                    modifier = Modifier
-                        .standardHorizontalMargin()
-                        .fillMaxWidth(),
-                )
-            }
-
-            is ServiceType.SimpleLogin -> {
-                BitwardenPasswordField(
-                    label = stringResource(id = BitwardenString.api_key_required_parenthesis),
-                    value = usernameTypeState.selectedServiceType.apiKey,
-                    onValueChange = forwardedEmailAliasHandlers.onSimpleLoginApiKeyTextChange,
-                    showPasswordTestTag = "ShowForwardedEmailApiSecretButton",
-                    passwordFieldTestTag = "ForwardedEmailApiSecretEntry",
-                    cardStyle = CardStyle.Full,
-                    modifier = Modifier
-                        .standardHorizontalMargin()
-                        .fillMaxWidth(),
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                BitwardenTextField(
-                    label = stringResource(id = BitwardenString.self_host_server_url),
-                    value = usernameTypeState.selectedServiceType.selfHostServerUrl,
-                    onValueChange = forwardedEmailAliasHandlers
-                        .onSimpleLoginSelfHostServerUrlChange,
-                    textFieldTestTag = "SimpleLoginSelfHostServerUrlEntry",
                     cardStyle = CardStyle.Full,
                     modifier = Modifier
                         .standardHorizontalMargin()

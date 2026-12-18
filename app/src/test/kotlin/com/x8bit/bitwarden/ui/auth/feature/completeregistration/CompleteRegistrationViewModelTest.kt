@@ -67,7 +67,6 @@ class CompleteRegistrationViewModelTest : BaseViewModelTest() {
                 masterPassword = any(),
                 masterPasswordHint = any(),
                 emailVerificationToken = any(),
-                shouldCheckDataBreaches = any(),
                 isMasterPasswordStrong = any(),
             )
         } returns RegisterResult.Success
@@ -137,7 +136,6 @@ class CompleteRegistrationViewModelTest : BaseViewModelTest() {
                     masterPassword = PASSWORD,
                     masterPasswordHint = null,
                     emailVerificationToken = TOKEN,
-                    shouldCheckDataBreaches = false,
                     isMasterPasswordStrong = true,
                 )
             } returns RegisterResult.Success
@@ -166,7 +164,6 @@ class CompleteRegistrationViewModelTest : BaseViewModelTest() {
                 masterPassword = PASSWORD,
                 masterPasswordHint = null,
                 emailVerificationToken = TOKEN,
-                shouldCheckDataBreaches = false,
                 isMasterPasswordStrong = true,
             )
         } returns RegisterResult.Error(errorMessage = "mock_error", error = error)
@@ -265,7 +262,6 @@ class CompleteRegistrationViewModelTest : BaseViewModelTest() {
                 masterPassword = PASSWORD,
                 masterPasswordHint = null,
                 emailVerificationToken = TOKEN,
-                shouldCheckDataBreaches = false,
                 isMasterPasswordStrong = true,
             )
         } returns RegisterResult.Error(errorMessage = null, error = null)
@@ -277,80 +273,10 @@ class CompleteRegistrationViewModelTest : BaseViewModelTest() {
                 masterPassword = PASSWORD,
                 masterPasswordHint = null,
                 emailVerificationToken = TOKEN,
-                shouldCheckDataBreaches = false,
                 isMasterPasswordStrong = true,
             )
         }
     }
-
-    @Test
-    fun `CallToActionClick register returns ShowDataBreaches should show HaveIBeenPwned dialog`() =
-        runTest {
-            mockAuthRepository.apply {
-                coEvery {
-                    register(
-                        email = EMAIL,
-                        masterPassword = PASSWORD,
-                        masterPasswordHint = null,
-                        emailVerificationToken = TOKEN,
-                        shouldCheckDataBreaches = true,
-                        isMasterPasswordStrong = true,
-                    )
-                } returns RegisterResult.DataBreachFound
-            }
-            val initialState = VALID_INPUT_STATE.copy(
-                isCheckDataBreachesToggled = true,
-            )
-            val viewModel = createCompleteRegistrationViewModel(
-                completeRegistrationState = initialState,
-            )
-            viewModel.trySendAction(CompleteRegistrationAction.CallToActionClick)
-            viewModel.stateFlow.test {
-                assertEquals(
-                    initialState.copy(
-                        dialog = createHaveIBeenPwned(
-                            title = BitwardenString.exposed_master_password.asText(),
-                            message = BitwardenString
-                                .password_found_in_a_data_breach_alert_description
-                                .asText(),
-                        ),
-                    ),
-                    awaitItem(),
-                )
-            }
-        }
-
-    @Test
-    @Suppress("MaxLineLength")
-    fun `CallToActionClick register returns DataBreachAndWeakPassword should show HaveIBeenPwned dialog`() =
-        runTest {
-            mockAuthRepository.apply {
-                coEvery {
-                    register(
-                        email = EMAIL,
-                        masterPassword = PASSWORD,
-                        masterPasswordHint = null,
-                        emailVerificationToken = TOKEN,
-                        shouldCheckDataBreaches = true,
-                        isMasterPasswordStrong = false,
-                    )
-                } returns RegisterResult.DataBreachAndWeakPassword
-            }
-            val initialState = VALID_INPUT_STATE.copy(
-                passwordStrengthState = PasswordStrengthState.WEAK_1,
-                isCheckDataBreachesToggled = true,
-            )
-
-            val viewModel =
-                createCompleteRegistrationViewModel(completeRegistrationState = initialState)
-            viewModel.trySendAction(CompleteRegistrationAction.CallToActionClick)
-            viewModel.stateFlow.test {
-                assertEquals(
-                    initialState.copy(dialog = createHaveIBeenPwned()),
-                    awaitItem(),
-                )
-            }
-        }
 
     @Test
     @Suppress("MaxLineLength")
@@ -363,14 +289,12 @@ class CompleteRegistrationViewModelTest : BaseViewModelTest() {
                         masterPassword = PASSWORD,
                         masterPasswordHint = null,
                         emailVerificationToken = TOKEN,
-                        shouldCheckDataBreaches = true,
                         isMasterPasswordStrong = false,
                     )
                 } returns RegisterResult.WeakPassword
             }
             val initialState = VALID_INPUT_STATE.copy(
                 passwordStrengthState = PasswordStrengthState.WEAK_1,
-                isCheckDataBreachesToggled = true,
             )
             val viewModel =
                 createCompleteRegistrationViewModel(completeRegistrationState = initialState)
@@ -487,15 +411,6 @@ class CompleteRegistrationViewModelTest : BaseViewModelTest() {
             }
             coVerify { mockAuthRepository.getPasswordStrength(EMAIL, PASSWORD) }
         }
-
-    @Test
-    fun `CheckDataBreachesToggle should change isCheckDataBreachesToggled`() = runTest {
-        val viewModel = createCompleteRegistrationViewModel()
-        viewModel.trySendAction(CompleteRegistrationAction.CheckDataBreachesToggle(true))
-        viewModel.stateFlow.test {
-            assertEquals(DEFAULT_STATE.copy(isCheckDataBreachesToggled = true), awaitItem())
-        }
-    }
 
     @Test
     fun `ReceivePasswordStrengthResult should update password strength state`() = runTest {
@@ -681,7 +596,6 @@ class CompleteRegistrationViewModelTest : BaseViewModelTest() {
             passwordInput = "",
             confirmPasswordInput = "",
             passwordHintInput = "",
-            isCheckDataBreachesToggled = true,
             dialog = null,
             passwordStrengthState = PasswordStrengthState.NONE,
             minimumPasswordLength = 12,
@@ -693,7 +607,6 @@ class CompleteRegistrationViewModelTest : BaseViewModelTest() {
             passwordInput = PASSWORD,
             confirmPasswordInput = PASSWORD,
             passwordHintInput = "",
-            isCheckDataBreachesToggled = false,
             dialog = null,
             passwordStrengthState = PasswordStrengthState.GOOD,
             minimumPasswordLength = 12,

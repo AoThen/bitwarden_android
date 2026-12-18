@@ -75,7 +75,7 @@ class PlanViewModelTest : BaseViewModelTest() {
         every { isSelfHosted } answers { mockIsSelfHosted }
         every { dismissPlanBadge() } just runs
     }
-    private val mutableEnvironmentFlow = MutableStateFlow<Environment>(Environment.Prod.Us)
+    private val mutableEnvironmentFlow = MutableStateFlow<Environment>(Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")))
     private val mockEnvironmentRepository: EnvironmentRepository = mockk {
         every { environment } answers { mutableEnvironmentFlow.value }
         every { environmentStateFlow } returns mutableEnvironmentFlow
@@ -684,7 +684,7 @@ class PlanViewModelTest : BaseViewModelTest() {
     fun `initial state on self-hosted should be Free SelfHosted ViewState`() = runTest {
         mockIsSelfHosted = true
         mutableEnvironmentFlow.value = Environment.SelfHosted(
-            environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+            environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
         )
         val viewModel = createViewModel(
             pricingResult = null,
@@ -708,7 +708,7 @@ class PlanViewModelTest : BaseViewModelTest() {
     fun `initial state on self-hosted should not fetch pricing`() = runTest {
         mockIsSelfHosted = true
         mutableEnvironmentFlow.value = Environment.SelfHosted(
-            environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+            environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
         )
         createViewModel(pricingResult = null)
 
@@ -724,7 +724,7 @@ class PlanViewModelTest : BaseViewModelTest() {
             // so the view model treats the self-hosted env as cloud for premium-upgrade purposes.
             mockIsSelfHosted = false
             mutableEnvironmentFlow.value = Environment.SelfHosted(
-                environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                environmentUrlData = EnvironmentUrlDataJson(base = "https://example.com"),
             )
             val viewModel = createViewModel()
 

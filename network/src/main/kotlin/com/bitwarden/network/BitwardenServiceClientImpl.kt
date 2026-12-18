@@ -24,8 +24,6 @@ import com.bitwarden.network.service.ConfigService
 import com.bitwarden.network.service.ConfigServiceImpl
 import com.bitwarden.network.service.DevicesService
 import com.bitwarden.network.service.DevicesServiceImpl
-import com.bitwarden.network.service.DigitalAssetLinkService
-import com.bitwarden.network.service.DigitalAssetLinkServiceImpl
 import com.bitwarden.network.service.DownloadService
 import com.bitwarden.network.service.DownloadServiceImpl
 import com.bitwarden.network.service.EventService
@@ -34,8 +32,6 @@ import com.bitwarden.network.service.FillAssistService
 import com.bitwarden.network.service.FillAssistServiceImpl
 import com.bitwarden.network.service.FolderService
 import com.bitwarden.network.service.FolderServiceImpl
-import com.bitwarden.network.service.HaveIBeenPwnedService
-import com.bitwarden.network.service.HaveIBeenPwnedServiceImpl
 import com.bitwarden.network.service.IdentityService
 import com.bitwarden.network.service.IdentityServiceImpl
 import com.bitwarden.network.service.NewAuthRequestService
@@ -138,14 +134,6 @@ internal class BitwardenServiceClientImpl(
         )
     }
 
-    override val digitalAssetLinkService: DigitalAssetLinkService by lazy {
-        DigitalAssetLinkServiceImpl(
-            digitalAssetLinkApi = retrofits
-                .createStaticRetrofit(baseUrl = "https://digitalassetlinks.googleapis.com/")
-                .create(),
-        )
-    }
-
     override val downloadService: DownloadService by lazy {
         DownloadServiceImpl(downloadApi = retrofits.createStaticRetrofit().create())
     }
@@ -163,14 +151,6 @@ internal class BitwardenServiceClientImpl(
 
     override val fillAssistService: FillAssistService by lazy {
         FillAssistServiceImpl(api = retrofits.fillAssistRetrofit.create())
-    }
-
-    override val haveIBeenPwnedService: HaveIBeenPwnedService by lazy {
-        HaveIBeenPwnedServiceImpl(
-            api = retrofits
-                .createStaticRetrofit(baseUrl = "https://api.pwnedpasswords.com")
-                .create(),
-        )
     }
 
     override val identityService: IdentityService by lazy {

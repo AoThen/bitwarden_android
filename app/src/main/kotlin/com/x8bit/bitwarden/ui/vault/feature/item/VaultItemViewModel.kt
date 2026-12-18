@@ -28,7 +28,6 @@ import com.bitwarden.ui.util.concat
 import com.bitwarden.vault.CipherView
 import com.bitwarden.vault.FolderView
 import com.x8bit.bitwarden.data.auth.repository.AuthRepository
-import com.x8bit.bitwarden.data.auth.repository.model.BreachCountResult
 import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.billing.manager.PremiumStateManager
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
@@ -670,10 +669,6 @@ class VaultItemViewModel @AssistedInject constructor(
                 handleAuthenticatorHelpToolTipClick()
             }
 
-            is VaultItemAction.ItemType.Login.CheckForBreachClick -> {
-                handleCheckForBreachClick()
-            }
-
             is VaultItemAction.ItemType.Login.CopyPasswordClick -> {
                 handleCopyPasswordClick()
             }
@@ -706,17 +701,6 @@ class VaultItemViewModel @AssistedInject constructor(
                 uri = "https://bitwarden.com/help/integrated-authenticator",
             ),
         )
-    }
-
-    private fun handleCheckForBreachClick() {
-        onLoginContent { _, login ->
-            val password = requireNotNull(login.passwordData?.password)
-            updateDialogState(VaultItemState.DialogState.Loading(BitwardenString.loading.asText()))
-            viewModelScope.launch {
-                val result = authRepository.getPasswordBreachCount(password = password)
-                sendAction(VaultItemAction.Internal.PasswordBreachReceive(result))
-            }
-        }
     }
 
     private fun handleCopyPasswordClick() {
@@ -1430,7 +1414,6 @@ class VaultItemViewModel @AssistedInject constructor(
     private fun handleInternalAction(action: VaultItemAction.Internal) {
         when (action) {
             is VaultItemAction.Internal.CopyValue -> handleCopyValue(action)
-            is VaultItemAction.Internal.PasswordBreachReceive -> handlePasswordBreachReceive(action)
             is VaultItemAction.Internal.SnackbarDataReceived -> handleSnackbarDataReceived(action)
             is VaultItemAction.Internal.VaultDataReceive -> handleVaultDataReceive(action)
             is VaultItemAction.Internal.DeleteCipherReceive -> handleDeleteCipherReceive(action)
@@ -1460,33 +1443,6 @@ class VaultItemViewModel @AssistedInject constructor(
 
     private fun handleSnackbarDataReceived(action: VaultItemAction.Internal.SnackbarDataReceived) {
         sendEvent(VaultItemEvent.ShowSnackbar(action.data))
-    }
-
-    private fun handlePasswordBreachReceive(
-        action: VaultItemAction.Internal.PasswordBreachReceive,
-    ) {
-        val dialogState = when (val result = action.result) {
-            is BreachCountResult.Error -> {
-                VaultItemState.DialogState.Generic(
-                    message = BitwardenString.generic_error_message.asText(),
-                    error = result.error,
-                )
-            }
-
-            is BreachCountResult.Success -> {
-                VaultItemState.DialogState.Generic(
-                    message = if (result.breachCount > 0) {
-                        BitwardenPlurals.password_exposed.asPluralsText(
-                            quantity = result.breachCount,
-                            args = arrayOf(result.breachCount),
-                        )
-                    } else {
-                        BitwardenString.password_safe.asText()
-                    },
-                )
-            }
-        }
-        updateDialogState(dialogState)
     }
 
     @Suppress("LongMethod")
@@ -2769,11 +2725,6 @@ sealed class VaultItemAction {
             data object AuthenticatorHelpToolTipClick : Login()
 
             /**
-             * The user has clicked the check for breach button.
-             */
-            data object CheckForBreachClick : Login()
-
-            /**
              * The user has clicked the copy button for the password.
              */
             data object CopyPasswordClick : Login()
@@ -3021,13 +2972,6 @@ sealed class VaultItemAction {
          */
         data class CopyValue(
             val value: String,
-        ) : Internal()
-
-        /**
-         * Indicates that the password breach results have been received.
-         */
-        data class PasswordBreachReceive(
-            val result: BreachCountResult,
         ) : Internal()
 
         /**

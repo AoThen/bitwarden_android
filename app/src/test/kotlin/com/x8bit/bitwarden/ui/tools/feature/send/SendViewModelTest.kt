@@ -5,6 +5,7 @@ import app.cash.turbine.test
 import com.bitwarden.core.data.repository.model.DataState
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.data.repository.util.baseWebSendUrl
 import com.bitwarden.network.model.SendTypeJson
 import com.bitwarden.ui.platform.base.BaseViewModelTest
@@ -60,7 +61,7 @@ class SendViewModelTest : BaseViewModelTest() {
         every { setText(text = any<String>(), toastDescriptorOverride = any<Text>()) } just runs
     }
     private val environmentRepo: EnvironmentRepository = mockk {
-        every { environment } returns Environment.Prod.Us
+        every { environment } returns Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com"))
     }
     private val mutableUserStateFlow = MutableStateFlow<UserState?>(DEFAULT_USER_STATE)
     private val authRepo: AuthRepository = mockk {
@@ -731,7 +732,7 @@ class SendViewModelTest : BaseViewModelTest() {
             val viewModel = createViewModel(state = DEFAULT_STATE.copy(dialogState = dialogState))
             val viewState = mockk<SendState.ViewState.Content>()
             val sendData = mockk<SendData> {
-                every { toViewState(Environment.Prod.Us.baseWebSendUrl) } returns viewState
+                every { toViewState(Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseWebSendUrl) } returns viewState
             }
 
             viewModel.eventFlow.test {
@@ -757,7 +758,7 @@ class SendViewModelTest : BaseViewModelTest() {
         val viewModel = createViewModel(state = DEFAULT_STATE.copy(dialogState = dialogState))
         val viewState = mockk<SendState.ViewState.Content>()
         val sendData = mockk<SendData> {
-            every { toViewState(Environment.Prod.Us.baseWebSendUrl) } returns viewState
+            every { toViewState(Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseWebSendUrl) } returns viewState
         }
 
         viewModel.eventFlow.test {
@@ -814,7 +815,7 @@ class SendViewModelTest : BaseViewModelTest() {
         val viewModel = createViewModel(state = DEFAULT_STATE.copy(dialogState = dialogState))
         val viewState = mockk<SendState.ViewState.Content>()
         val sendData = mockk<SendData> {
-            every { toViewState(Environment.Prod.Us.baseWebSendUrl) } returns viewState
+            every { toViewState(Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseWebSendUrl) } returns viewState
         }
 
         mutableSendDataFlow.value = DataState.Pending(sendData)
@@ -987,7 +988,7 @@ private val DEFAULT_USER_ACCOUNT_STATE = UserState.Account(
     name = "Bit",
     email = "bitwarden@gmail.com",
     avatarColorHex = "#ff00ff",
-    environment = Environment.Prod.Us,
+    environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
     isPremium = false,
     isPremiumFromSelf = false,
     isLoggedIn = true,

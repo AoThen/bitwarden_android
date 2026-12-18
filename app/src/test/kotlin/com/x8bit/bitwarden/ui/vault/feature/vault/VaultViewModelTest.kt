@@ -7,6 +7,7 @@ import com.bitwarden.core.data.repository.model.DataState
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.data.datasource.disk.model.FlightRecorderDataSet
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.data.repository.util.baseIconUrl
 import com.bitwarden.network.exception.CookieRedirectException
 import com.bitwarden.policies.Policy
@@ -1032,7 +1033,7 @@ class VaultViewModelTest : BaseViewModelTest() {
                         name = "Other User",
                         email = "active@bitwarden.com",
                         avatarColorHex = "#00aaaa",
-                        environment = Environment.Prod.Us,
+                        environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
                         isPremium = true,
                         isPremiumFromSelf = true,
                         isLoggedIn = true,
@@ -1119,7 +1120,7 @@ class VaultViewModelTest : BaseViewModelTest() {
                         name = "Other User",
                         email = "active@bitwarden.com",
                         avatarColorHex = "#00aaaa",
-                        environment = Environment.Prod.Us,
+                        environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
                         isPremium = true,
                         isPremiumFromSelf = true,
                         isLoggedIn = true,
@@ -5218,7 +5219,7 @@ private val DEFAULT_ACTIVE_ACCOUNT = UserState.Account(
     name = "Active User",
     email = "active@bitwarden.com",
     avatarColorHex = "#aa00aa",
-    environment = Environment.Prod.Us,
+    environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
     isPremium = true,
     isPremiumFromSelf = true,
     isLoggedIn = true,
@@ -5241,7 +5242,7 @@ private val DEFAULT_INACTIVE_ACCOUNT = UserState.Account(
     name = "Locked User",
     email = "locked@bitwarden.com",
     avatarColorHex = "#00aaaa",
-    environment = Environment.Prod.Us,
+    environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
     isPremium = false,
     isPremiumFromSelf = false,
     isLoggedIn = true,
@@ -5303,7 +5304,7 @@ private fun createMockVaultState(
         isSwitchingAccounts = false,
         isPremium = true,
         isPullToRefreshSettingEnabled = false,
-        baseIconUrl = Environment.Prod.Us.baseIconUrl,
+        baseIconUrl = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).baseIconUrl,
         isIconLoadingDisabled = false,
         hasMasterPassword = true,
         showImportActionCard = true,

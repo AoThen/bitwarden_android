@@ -2,6 +2,7 @@ package com.x8bit.bitwarden.ui.vault.feature.addedit.util
 
 import com.bitwarden.collections.CollectionType
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.util.asText
 import com.bitwarden.vault.CardView
@@ -997,7 +998,7 @@ class CipherViewExtensionsTest {
             name = "activeName",
             email = "activeEmail",
             avatarColorHex = "#ffecbc49",
-            environment = Environment.Prod.Eu,
+            environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.eu.com")),
             isPremium = true,
             isPremiumFromSelf = true,
             isLoggedIn = false,

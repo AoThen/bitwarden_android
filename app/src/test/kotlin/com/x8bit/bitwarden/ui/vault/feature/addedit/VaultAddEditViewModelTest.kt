@@ -14,6 +14,7 @@ import com.bitwarden.core.data.manager.toast.ToastManager
 import com.bitwarden.core.data.repository.model.DataState
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.policies.PolicyType
 import com.bitwarden.send.SendView
 import com.bitwarden.ui.platform.base.BaseViewModelTest
@@ -23,10 +24,8 @@ import com.bitwarden.ui.platform.feature.cardscanner.util.CardScanData
 import com.bitwarden.ui.platform.feature.cardscanner.util.CardScanResult
 import com.bitwarden.ui.platform.manager.snackbar.SnackbarRelayManager
 import com.bitwarden.ui.platform.model.TotpData
-import com.bitwarden.ui.platform.resource.BitwardenPlurals
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.util.Text
-import com.bitwarden.ui.util.asPluralsText
 import com.bitwarden.ui.util.asText
 import com.bitwarden.vault.CipherListView
 import com.bitwarden.vault.CipherView
@@ -34,7 +33,6 @@ import com.bitwarden.vault.FolderView
 import com.bitwarden.vault.UriMatchType
 import com.x8bit.bitwarden.data.auth.datasource.disk.model.OnboardingStatus
 import com.x8bit.bitwarden.data.auth.repository.AuthRepository
-import com.x8bit.bitwarden.data.auth.repository.model.BreachCountResult
 import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.auth.repository.model.ValidatePasswordResult
 import com.x8bit.bitwarden.data.auth.repository.model.ValidatePinResult
@@ -3276,64 +3274,6 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     )
                 }
             }
-
-        @Test
-        fun `on CheckForBreachClick should process a password`() = runTest {
-            val cipherView = createMockCipherListView(1)
-            val password = "Password"
-
-            val loginState = loginInitialState.copy(
-                viewState = VaultAddEditState.ViewState.Content(
-                    common = createCommonContentViewState(),
-                    isIndividualVaultDisabled = false,
-                    type = createLoginTypeContentViewState(
-                        password = password,
-                    ),
-                ),
-            )
-
-            val viewModel = createAddVaultItemViewModel(
-                savedStateHandle = createSavedStateHandleWithState(state = loginState),
-            )
-
-            mutableVaultDataFlow.value = DataState.Loaded(
-                data = createVaultData(
-                    cipherListView = cipherView,
-                ),
-            )
-
-            val breachCount = 5
-            coEvery {
-                authRepository.getPasswordBreachCount(password)
-            } returns BreachCountResult.Success(breachCount = breachCount)
-
-            viewModel.stateFlow.test {
-                assertEquals(loginState, awaitItem())
-                viewModel.trySendAction(VaultAddEditAction.ItemType.LoginType.PasswordCheckerClick)
-                assertEquals(
-                    loginState.copy(
-                        dialog = VaultAddEditState.DialogState.Loading(
-                            label = BitwardenString.loading.asText(),
-                        ),
-                    ),
-                    awaitItem(),
-                )
-
-                assertEquals(
-                    loginState.copy(
-                        dialog = VaultAddEditState.DialogState.Generic(
-                            message = BitwardenPlurals.password_exposed.asPluralsText(
-                                quantity = breachCount,
-                                args = arrayOf(breachCount),
-                            ),
-                        ),
-                    ),
-                    awaitItem(),
-                )
-            }
-
-            coVerify(exactly = 1) { authRepository.getPasswordBreachCount(password) }
-        }
 
         @Suppress("MaxLineLength")
         @Test
@@ -6687,7 +6627,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
                     name = "activeName",
                     email = "activeEmail",
                     avatarColorHex = "#ffecbc49",
-                    environment = Environment.Prod.Eu,
+                    environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.eu.com")),
                     isPremium = true,
                     isPremiumFromSelf = true,
                     isLoggedIn = false,

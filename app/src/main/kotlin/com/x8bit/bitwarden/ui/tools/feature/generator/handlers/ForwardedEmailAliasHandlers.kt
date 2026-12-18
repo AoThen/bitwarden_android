@@ -15,16 +15,11 @@ import com.x8bit.bitwarden.ui.tools.feature.generator.GeneratorAction.MainType.U
 @Suppress("LongParameterList", "LongMethod")
 data class ForwardedEmailAliasHandlers(
     val onServiceChange: (ForwardedEmailAlias.ServiceTypeOption) -> Unit,
-    val onAddyIoAccessTokenTextChange: (String) -> Unit,
-    val onAddyIoDomainNameTextChange: (String) -> Unit,
-    val onAddyIoSelfHostServerUrlChange: (String) -> Unit,
     val onDuckDuckGoApiKeyTextChange: (String) -> Unit,
     val onFastMailApiKeyTextChange: (String) -> Unit,
     val onFirefoxRelayAccessTokenTextChange: (String) -> Unit,
     val onForwardEmailApiKeyTextChange: (String) -> Unit,
     val onForwardEmailDomainNameTextChange: (String) -> Unit,
-    val onSimpleLoginApiKeyTextChange: (String) -> Unit,
-    val onSimpleLoginSelfHostServerUrlChange: (String) -> Unit,
 ) {
     @Suppress("UndocumentedPublicClass")
     companion object {
@@ -41,23 +36,6 @@ data class ForwardedEmailAliasHandlers(
                     ForwardedEmailAliasAction.ServiceTypeOptionSelect(
                         serviceTypeOption = newServiceTypeOption,
                     ),
-                )
-            },
-            onAddyIoAccessTokenTextChange = { newAccessToken ->
-                viewModel.trySendAction(
-                    ForwardedEmailAliasAction.AddyIo.AccessTokenTextChange(
-                        accessToken = newAccessToken,
-                    ),
-                )
-            },
-            onAddyIoDomainNameTextChange = { newDomainName ->
-                viewModel.trySendAction(
-                    ForwardedEmailAliasAction.AddyIo.DomainTextChange(domain = newDomainName),
-                )
-            },
-            onAddyIoSelfHostServerUrlChange = { newServerUrl ->
-                viewModel.trySendAction(
-                    ForwardedEmailAliasAction.AddyIo.SelfHostServerUrlChange(url = newServerUrl),
                 )
             },
             onDuckDuckGoApiKeyTextChange = { newApiKey ->
@@ -86,18 +64,6 @@ data class ForwardedEmailAliasHandlers(
                 viewModel.trySendAction(
                     ForwardedEmailAliasAction.ForwardEmail.DomainNameTextChange(
                         domainName = newDomainName,
-                    ),
-                )
-            },
-            onSimpleLoginApiKeyTextChange = { newApiKey ->
-                viewModel.trySendAction(
-                    ForwardedEmailAliasAction.SimpleLogin.ApiKeyTextChange(apiKey = newApiKey),
-                )
-            },
-            onSimpleLoginSelfHostServerUrlChange = { newServerUrl ->
-                viewModel.trySendAction(
-                    ForwardedEmailAliasAction.SimpleLogin.SelfHostServerUrlChange(
-                        url = newServerUrl,
                     ),
                 )
             },

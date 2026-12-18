@@ -29,44 +29,6 @@ sealed class Environment {
     abstract val label: String
 
     /**
-     * Represents a production environment.
-     */
-    sealed class Prod : Environment() {
-        /**
-         * The production US environment.
-         */
-        data object Us : Prod() {
-            override val type: Type get() = Type.US
-            override val label: String get() = "bitwarden.com"
-            override val isFedRamp: Boolean get() = false
-            override val environmentUrlData: EnvironmentUrlDataJson
-                get() = EnvironmentUrlDataJson.DEFAULT_US
-        }
-
-        /**
-         * The production EU environment.
-         */
-        data object Eu : Prod() {
-            override val type: Type get() = Type.EU
-            override val label: String get() = "bitwarden.eu"
-            override val isFedRamp: Boolean get() = false
-            override val environmentUrlData: EnvironmentUrlDataJson
-                get() = EnvironmentUrlDataJson.DEFAULT_EU
-        }
-
-        /**
-         * The production FedRamp environment.
-         */
-        data object FedRamp : Prod() {
-            override val type: Type get() = Type.FED_RAMP
-            override val label: String get() = "bitwarden-gov.com"
-            override val isFedRamp: Boolean get() = true
-            override val environmentUrlData: EnvironmentUrlDataJson
-                get() = EnvironmentUrlDataJson.DEFAULT_FED_RAMP
-        }
-    }
-
-    /**
      * A custom self-hosted environment with a fully configurable [environmentUrlData].
      */
     data class SelfHosted(
@@ -82,9 +44,6 @@ sealed class Environment {
      * A summary of the various types that can be enumerated over.
      */
     enum class Type {
-        US,
-        EU,
-        FED_RAMP,
         SELF_HOSTED,
     }
 

@@ -13,12 +13,10 @@ import com.bitwarden.network.service.BillingService
 import com.bitwarden.network.service.CiphersService
 import com.bitwarden.network.service.ConfigService
 import com.bitwarden.network.service.DevicesService
-import com.bitwarden.network.service.DigitalAssetLinkService
 import com.bitwarden.network.service.DownloadService
 import com.bitwarden.network.service.EventService
 import com.bitwarden.network.service.FillAssistService
 import com.bitwarden.network.service.FolderService
-import com.bitwarden.network.service.HaveIBeenPwnedService
 import com.bitwarden.network.service.IdentityService
 import com.bitwarden.network.service.NewAuthRequestService
 import com.bitwarden.network.service.OrganizationService
@@ -89,11 +87,6 @@ interface BitwardenServiceClient {
     val configService: ConfigService
 
     /**
-     * Provides access to the Digital Asset Link service.
-     */
-    val digitalAssetLinkService: DigitalAssetLinkService
-
-    /**
      * Provides access to the Devices service.
      */
     val devicesService: DevicesService
@@ -117,11 +110,6 @@ interface BitwardenServiceClient {
      * Provides access to the Folder service.
      */
     val folderService: FolderService
-
-    /**
-     * Provides access to the Have I Been Pwned service.
-     */
-    val haveIBeenPwnedService: HaveIBeenPwnedService
 
     /**
      * Provides access to the Identity service.

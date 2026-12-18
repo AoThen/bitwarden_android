@@ -24,9 +24,9 @@ class EnvironmentExtensionsTest {
     }
 
     @Test
-    fun `baseApiUrl should return default url if base is empty and api is null`() {
+    fun `baseApiUrl should return empty string if base and api are empty`() {
         assertEquals(
-            "https://api.bitwarden.com",
+            "",
             Environment
                 .SelfHosted(DEFAULT_CUSTOM_ENVIRONMENT_URL_DATA.copy(base = "", api = ""))
                 .baseApiUrl,
@@ -52,9 +52,9 @@ class EnvironmentExtensionsTest {
     }
 
     @Test
-    fun `baseEventsUrl should return default url if base is empty and events is null`() {
+    fun `baseEventsUrl should return empty string if base and events are empty`() {
         assertEquals(
-            "https://events.bitwarden.com",
+            "",
             Environment
                 .SelfHosted(DEFAULT_CUSTOM_ENVIRONMENT_URL_DATA.copy(base = "", events = ""))
                 .baseEventsUrl,
@@ -80,11 +80,9 @@ class EnvironmentExtensionsTest {
     }
 
     @Test
-    fun `baseIdentityUrl should return default url if base is empty and identity is null`() {
-        val expectedUrl = "https://identity.bitwarden.com"
-
+    fun `baseIdentityUrl should return empty string if base and identity are empty`() {
         assertEquals(
-            expectedUrl,
+            "",
             Environment
                 .SelfHosted(DEFAULT_CUSTOM_ENVIRONMENT_URL_DATA.copy(base = "", identity = null))
                 .baseIdentityUrl,
@@ -131,13 +129,12 @@ class EnvironmentExtensionsTest {
         assertEquals("base", result)
     }
 
-    @Suppress("MaxLineLength")
     @Test
-    fun `baseWebVaultUrlOrDefault should return the default when webvault and base are not populated`() {
+    fun `baseWebVaultUrlOrDefault should return empty string when both are not populated`() {
         val result = Environment
             .SelfHosted(DEFAULT_CUSTOM_ENVIRONMENT_URL_DATA.copy(base = "", webVault = null))
             .baseWebVaultUrlOrDefault
-        assertEquals("https://vault.bitwarden.com", result)
+        assertEquals("", result)
     }
 
     @Test
@@ -155,11 +152,11 @@ class EnvironmentExtensionsTest {
     }
 
     @Test
-    fun `baseWebSendUrl should return the default when webvault and base are not populated`() {
+    fun `baseWebSendUrl should return empty string when webvault and base are not populated`() {
         val result = Environment
             .SelfHosted(DEFAULT_CUSTOM_ENVIRONMENT_URL_DATA.copy(base = "", webVault = null))
             .baseWebSendUrl
-        assertEquals("https://send.bitwarden.com/#", result)
+        assertEquals("", result)
     }
 
     @Test
@@ -194,11 +191,9 @@ class EnvironmentExtensionsTest {
     }
 
     @Test
-    fun `baseIconUrl should return default url if base is empty and icon is null`() {
-        val expectedUrl = "https://icons.bitwarden.net"
-
+    fun `baseIconUrl should return empty string if base and icon are empty`() {
         assertEquals(
-            expectedUrl,
+            "",
             Environment
                 .SelfHosted(DEFAULT_CUSTOM_ENVIRONMENT_URL_DATA.copy(base = "", icon = null))
                 .baseIconUrl,
@@ -230,26 +225,13 @@ class EnvironmentExtensionsTest {
     }
 
     @Test
-    fun `labelOrBaseUrlHost should correctly convert US environment to the correct label`() {
-        assertEquals(
-            "bitwarden.com",
-            Environment.Prod.Us.labelOrBaseUrlHost,
+    fun `labelOrBaseUrlHost should return the host of the base url for self hosted`() {
+        val environment = Environment.SelfHosted(
+            environmentUrlData = EnvironmentUrlDataJson(base = "https://vault.example.com"),
         )
-    }
-
-    @Test
-    fun `labelOrBaseUrlHost should correctly convert EU environment to the correct label`() {
         assertEquals(
-            "bitwarden.eu",
-            Environment.Prod.Eu.labelOrBaseUrlHost,
-        )
-    }
-
-    @Test
-    fun `labelOrBaseUrlHost should correctly convert FedRAMP environment to the correct label`() {
-        assertEquals(
-            "bitwarden-gov.com",
-            Environment.Prod.FedRamp.labelOrBaseUrlHost,
+            "vault.example.com",
+            environment.labelOrBaseUrlHost,
         )
     }
 

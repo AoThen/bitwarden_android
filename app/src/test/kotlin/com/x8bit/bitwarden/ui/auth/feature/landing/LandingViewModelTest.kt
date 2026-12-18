@@ -7,6 +7,7 @@ import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.data.datasource.disk.model.ServerConfig
 import com.bitwarden.data.repository.ServerConfigRepository
 import com.bitwarden.data.repository.model.Environment
+import com.bitwarden.data.datasource.disk.model.EnvironmentUrlDataJson
 import com.bitwarden.network.model.ConfigResponseJson
 import com.bitwarden.ui.platform.base.BaseViewModelTest
 import com.bitwarden.ui.platform.components.account.model.AccountSummary
@@ -99,7 +100,7 @@ class LandingViewModelTest : BaseViewModelTest() {
                     name = "name",
                     email = "email",
                     avatarColorHex = "avatarColorHex",
-                    environment = Environment.Prod.Us,
+                    environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
                     isPremium = true,
                     isPremiumFromSelf = true,
                     isLoggedIn = true,
@@ -293,7 +294,7 @@ class LandingViewModelTest : BaseViewModelTest() {
             name = "name",
             email = rememberedEmail,
             avatarColorHex = "avatarColorHex",
-            environment = Environment.Prod.Us,
+            environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
             isPremium = true,
             isPremiumFromSelf = true,
             isLoggedIn = true,
@@ -353,7 +354,7 @@ class LandingViewModelTest : BaseViewModelTest() {
                 name = "name",
                 email = rememberedEmail,
                 avatarColorHex = "avatarColorHex",
-                environment = Environment.Prod.Us,
+                environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
                 isPremium = true,
                 isPremiumFromSelf = true,
                 isLoggedIn = true,
@@ -392,12 +393,12 @@ class LandingViewModelTest : BaseViewModelTest() {
 
             viewModel.eventFlow.test {
                 viewModel.trySendAction(
-                    LandingAction.EnvironmentTypeSelect(Environment.Prod.Eu.type),
+                    LandingAction.EnvironmentTypeSelect(Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.eu.com")).type),
                 )
                 assertEquals(
                     initialState.copy(
-                        selectedEnvironmentLabel = Environment.Prod.Eu.label,
-                        selectedEnvironmentType = Environment.Prod.Eu.type,
+                        selectedEnvironmentLabel = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.eu.com")).label,
+                        selectedEnvironmentType = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.eu.com")).type,
                     ),
                     viewModel.stateFlow.value,
                 )
@@ -419,7 +420,7 @@ class LandingViewModelTest : BaseViewModelTest() {
                 name = "name",
                 email = rememberedEmail,
                 avatarColorHex = "avatarColorHex",
-                environment = Environment.Prod.Us,
+                environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
                 isPremium = true,
                 isPremiumFromSelf = true,
                 isLoggedIn = false,
@@ -554,7 +555,7 @@ class LandingViewModelTest : BaseViewModelTest() {
             assertEquals(
                 DEFAULT_STATE.copy(
                     selectedEnvironmentType = Environment.Type.EU,
-                    selectedEnvironmentLabel = Environment.Prod.Eu.label,
+                    selectedEnvironmentLabel = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.eu.com")).label,
                 ),
                 awaitItem(),
             )
@@ -584,7 +585,7 @@ class LandingViewModelTest : BaseViewModelTest() {
             name = null,
             email = expectedEmail,
             avatarColorHex = "lorem",
-            environment = Environment.Prod.Us,
+            environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
             isPremium = false,
             isPremiumFromSelf = false,
             isLoggedIn = false,
@@ -623,7 +624,7 @@ class LandingViewModelTest : BaseViewModelTest() {
             name = null,
             email = expectedEmail,
             avatarColorHex = "lorem",
-            environment = Environment.Prod.Us,
+            environment = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")),
             isPremium = false,
             isPremiumFromSelf = false,
             isLoggedIn = false,
@@ -694,7 +695,7 @@ private val DEFAULT_STATE = LandingState(
     isContinueButtonEnabled = false,
     isRememberEmailEnabled = false,
     selectedEnvironmentType = Environment.Type.US,
-    selectedEnvironmentLabel = Environment.Prod.Us.label,
+    selectedEnvironmentLabel = Environment.SelfHosted(EnvironmentUrlDataJson(base = "https://example.com")).label,
     isSelectedEnvironmentFedRamp = false,
     dialog = null,
     accountSummaries = persistentListOf(),
